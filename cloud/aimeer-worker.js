@@ -23,7 +23,7 @@
    deployed by hand, and a paste that silently does not take effect looks exactly like a fix that
    did not work. That cost several rounds of debugging: the same failures kept coming back because
    the revision under test was never the revision deployed. */
-const WORKER_REVISION = "2026-12-26-oss120-2";
+const WORKER_REVISION = "2026-12-27-oss120-3";
 
 const SITE = "https://ameeradhwa92.github.io";
 const KB_URL = SITE + "/assets/data/aimeer-kb.txt";
@@ -418,11 +418,16 @@ const JD_DECIDE_NARRATIVE_MAX_TOKENS = 220;
 const JD_DECIDE_NARRATIVE_MAX = 600;
 
 /* Plain text, not JSON: the narrative is the only free prose in a jd-decide report, and a text
-   model writes a paragraph reliably where it does not reliably write a schema. */
+   model writes a paragraph reliably where it does not reliably write a schema. It is not sent the chat
+   persona: "say you do not have that information" is a rule for a visitor's question, and for a nursing
+   job the live model opened the report with it (2026-12-27). */
 const JD_DECIDE_NARRATIVE_PROMPT =
+  "You write the opening paragraph of a job match report about Ameer Adhwa, in the third person, using only the decisions supplied. " +
   "Write at most three short, plain sentences for a recruiter, 400 characters in all, on how Ameer's published work fits a role. " +
   "Start with what he has done before: the years if the role asks for them, then the main technologies, with one or two projects named in their evidence. " +
   "Then name what is missing or not shown, with everything in notShown. Never say that nothing is missing. No praise, no filler. " +
+  "Name his qualification exactly as its evidence does, never as the requirement words it. " +
+  "If he has done little of it before, say so plainly and name what is missing: there is always a paragraph to write. " +
   "The per-requirement decisions and the fit band were already made by a decision model and are final: do not change them, " +
   "do not add a score or percentage, and do not invent evidence, employers or projects. " +
   "Plain text only — no JSON, no markdown, no bullet points, no preamble.";
@@ -916,7 +921,7 @@ async function runJdDecideMode(env, cors, body) {
   const decided = assembleJdDecisions(input, registry, call.answers);
   if (!decided.ok) return jdDecideFailure(cors, "decide", decided.error);
 
-  const narrative = await writeJdDecideNarrative(env, input, decided, registry, profile.skillEvidence);
+  const narrative = await writeJdDecideNarrative(env, input, decided, registry, profile);
   return json({
     reasoning: JSON.stringify({
       narrative,
@@ -1270,38 +1275,65 @@ function gapsNotJudged(input) {
     .filter((term) => !judged.has(term) && term.split(" ").length <= 3).slice(0, 6);
 }
 
-async function writeJdDecideNarrative(env, input, decided, registry, skillEvidence) {
+/* What the paragraph has to own up to: the gaps, then what the profile does not show, by their short names. */
+function gapsForNarrative(input, decided) {
+  const at = (levels) => inNarrativeOrder(input, decided)
+    .filter(({ requirement, decision }) => levels.includes(levelForNarrative(requirement, decision)))
+    .map(({ requirement }) => requirement.term);
+  return at(["explicit-gap", "learning-bridge"])
+    .concat(at(["unverified"]).filter((term) => term.split(" ").length <= 4), gapsNotJudged(input));
+}
+
+function gapSentence(language, gaps) {
+  return (language === "ms" ? "Perlu disahkan semasa saringan: " : "Worth confirming in screening: ") + gaps.slice(0, 3).join(", ") + ".";
+}
+
+async function writeJdDecideNarrative(env, input, decided, registry, { skillEvidence, studies }) {
   const claims = new Map(registry.map((record) => [record.id, record.claim]));
   /* what the profile proves comes with its own proof, whichever record Clef happened to cite */
   const evidenceFor = (requirement, decision) => {
+    if (requirement.category === "educationCoursework" && studies) return studies;
     const refs = provenByKeywords(requirement) ? requirement.evidenceRefs.concat(decision.evidenceRefs) : decision.evidenceRefs;
     return provenByKeywords(requirement) && skillEvidence.get(requirement.term) || claims.get(refs[0]) || "";
   };
   const language = input.language === "ms" ? "ms" : "en";
+  const gaps = gapsForNarrative(input, decided);
   const context = {
     decisions: inNarrativeOrder(input, decided).map(({ requirement, decision }) => ({
       requirement: requirement.term,
       decision: levelForNarrative(requirement, decision),
       evidence: evidenceFor(requirement, decision)
     })),
-    notShown: gapsNotJudged(input)
+    notShown: gaps
   };
   try {
-    const out = await runText(env, PERSONA_HEAD + "\n\n" + JD_DECIDE_NARRATIVE_PROMPT, [{
+    const out = await runText(env, JD_DECIDE_NARRATIVE_PROMPT, [{
       role: "user",
       content: "Write the paragraph in " + (language === "ms" ? "formal Bahasa Malaysia" : "English") +
         ". Decisions:\n" + JSON.stringify(context)
     }], JD_DECIDE_NARRATIVE_MAX_TOKENS, 0.2);
     const text = cleanDecideNarrative(modelText(out));
-    if (text) return text;
+    if (text) {
+      const said = text.toLowerCase();
+      if (!gaps.length || gaps.some((term) => said.includes(term.toLowerCase()))) return text;
+      const owned = gapSentence(language, gaps);
+      return clipToSentence(text, JD_DECIDE_NARRATIVE_MAX - owned.length - 1) + " " + owned;
+    }
   } catch {}
   return templatedDecideNarrative(language, input, decided);
 }
+
+/* His degree is in Information Technology and his diploma in Computer Science. Any other degree in the paragraph is the
+   posting's, or made up. */
+const WRONG_DEGREE = /\bB\.?\s?Sc\b|\bM\.?\s?Sc\b|\bPh\.?\s?D\b|\bMaster(?:['’]s| of)\b|\bBachelor(?:['’]?s)?(?: degree)? (?:of|in) (?!(?:Information Technology|IT)\b)|\bdegree in (?!(?:Information Technology|IT)\b)|\bComputer Science degree\b|\bSarjana Muda (?!(?:Teknologi Maklumat|IT)\b)/i;
 
 function cleanDecideNarrative(raw) {
   const text = normalizeText(String(raw || "").replace(/^["'\s]+|["'\s]+$/g, ""));
   if (!text || text.length < 40) return "";
   if (HTML_MARKUP_PATTERN.test(text) || /^[{[]/.test(text) || text.includes("```") || /\d\s*%/.test(text)) return "";
+  /* an answer to a question nobody asked */
+  if (/\b(?:not|n['’]t) have (?:that|this|the|any|enough)\b[^.]*\b(?:information|details?)|\bask(?:ing)? Ameer\b|tidak mempunyai maklumat|tanya(?:kan)? (?:kepada )?Ameer/i.test(text)) return "";
+  if (WRONG_DEGREE.test(text)) return "";
   return clipToSentence(text, JD_DECIDE_NARRATIVE_MAX);
 }
 
@@ -1311,7 +1343,7 @@ function templatedDecideNarrative(language, input, decided) {
     .map(({ requirement }) => requirement.term);
   const direct = terms(["direct-professional"]);
   const near = terms(["adjacent-professional", "transferable-professional"]);
-  const gaps = terms(["explicit-gap", "learning-bridge"]).concat(gapsNotJudged(input));
+  const gaps = gapsForNarrative(input, decided);
   const list = (items) => items.slice(0, 3).join(", ");
   const total = decided.requirements.length;
   /* no fit band here: the browser clamps the score and prints the band as the heading above */
@@ -1319,11 +1351,11 @@ function templatedDecideNarrative(language, input, decided) {
   if (language === "ms") {
     if (direct.length) parts.push("Bukti profesional terbitan meliputi " + direct.length + " daripada " + total + " keperluan secara langsung (" + list(direct) + ").");
     if (near.length) parts.push("Kerja profesional bersebelahan atau boleh dipindahkan meliputi " + list(near) + ".");
-    if (gaps.length) parts.push("Perlu disahkan semasa saringan: " + list(gaps) + ".");
+    if (gaps.length) parts.push(gapSentence(language, gaps));
   } else {
     if (direct.length) parts.push("Published professional evidence directly covers " + direct.length + " of " + total + " requirements (" + list(direct) + ").");
     if (near.length) parts.push("Adjacent or transferable professional work covers " + list(near) + ".");
-    if (gaps.length) parts.push("Worth confirming in screening: " + list(gaps) + ".");
+    if (gaps.length) parts.push(gapSentence(language, gaps));
   }
   if (!parts.length) {
     parts.push(language === "ms" ? "Profil terbitan tidak menunjukkan kerja yang sepadan dengan keperluan ini." : "The published profile shows no work that matches these requirements.");
@@ -1373,7 +1405,13 @@ async function loadReasoningProfile() {
   const skillEvidence = new Map((Array.isArray(raw.skills) ? raw.skills : [])
     .filter((skill) => skill && typeof skill.name === "string" && Array.isArray(skill.evidence))
     .map((skill) => [skill.name, clipText(skill.evidence.filter((entry) => typeof entry === "string").slice(0, 3).join("; "), 200)]));
+  /* his qualifications by their own names: a posting asks for "a degree in Computer Science", and without this
+     the model gave him one (2026-12-27) */
+  const studies = clipText((Array.isArray(raw.education) ? raw.education : [])
+    .filter((entry) => entry && typeof entry.qualification === "string" && typeof entry.institution === "string")
+    .map((entry) => entry.qualification + ", " + entry.institution).reverse().join("; "), 300);
   return {
+    studies,
     recruiterEvidence,
     privacyExclusions: privacyExclusions.length ? privacyExclusions : DEFAULT_PRIVACY_EXCLUSIONS.slice(),
     skillEvidence

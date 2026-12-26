@@ -16,7 +16,7 @@ Decisions by the owner (2026-12-26):
   themes, and AIMeer stay.
 - RetailAIM's shelf image recognition is the newest work and may be shown. RetailAIM Plus: former main
   developer, now an occasional consultant. Kastam eCAF is live, on an isolated network, so it has no link.
-- The packs carry the real project and client logos where that is allowed (see "Logos").
+- The packs carry the real project and client logos (see "Logos").
 - AIMeer gets a larger model on free hosting.
 
 ## The idea
@@ -81,9 +81,10 @@ their owners' published rules were checked on 2026-12-26. This is a reading of p
 **Shown**, drawn exactly as the owner drew them (`assets/img/logos/`): RetailAIM (five packs), SPAN eCLAPS, the MARii
 EEV badge, PKFZ, Service 73, Senai Airport City, Contractor4U. No published rule against it was found for these.
 
-**Set in plain type instead**, until there is written permission:
+**Also shown since 2026-12-27, by the site owner's decision** after being told the rules below. No written permission is on
+file. If an owner objects, remove that one logo (see the end of this section):
 
-| Owner | Why |
+| Owner | Its published rule |
 |---|---|
 | CIDB | [Logo guideline](https://www.cidb.gov.my/eng/corporate-logo-guideline/): written permission needed |
 | LPPEH (LPEPH) | [Circular on unauthorised use of the Board's crest](https://lpeph.gov.my/storage/circular-2016/circular-26-unauthorized-use-of-the-boards-crest.pdf) |
@@ -91,16 +92,20 @@ EEV badge, PKFZ, Service 73, Senai Airport City, Contractor4U. No published rule
 | Motorola Solutions | [Terms of use](https://www.motorolasolutions.com/en_xp/about/terms-use.html): no use of its marks without permission, and no link made from its name |
 | UiTM | [Copyright notice](https://uitm.edu.my/en/others/disclaimer-and-copyright) |
 | Abbott | [Site terms](https://www.abbott.com/en-my/homepage). Its [supplier terms for Malaysia](https://www.abbott.com/content/dam/corp/abbott/en-my/documents/pdfs/PO-Terms-and-Conditions-MY.pdf) also cover using its *name* on a website, which may bind RetailAIM |
-| Port Klang Authority, SPAN, MARii (the agencies' own logos) | Not clear, and not needed: the project names say enough |
-| ClinicPlus, MyEMRO | No usable logo is public |
+| Port Klang Authority | Not clear |
+
+**Still in plain type:** ClinicPlus, MyEMRO (no usable logo is public) and Kastam eCAF (its owner's crest is under "Never").
 
 **Never:** the national coat of arms, the flag, or the Royal Malaysian Customs crest, also not redrawn or
 simplified. [Act 414](https://lom.agc.gov.my/ilims/upload/portal/akta/LOM/EN/Act%20414%20(7_3_2018).pdf) forbids using them for a trade or
 profession without the Minister's written permission. Four project screenshots were cropped so that they no longer show
 an emblem.
 
-**To add a logo once there is permission:** save it as `assets/img/logos/<name>.webp` (transparent, about 900 px wide),
-add `logo: "<name>"` to the project in `LOOKS` in `shelf-core.js`, and move its row here from one list to the other. A white
+**To remove a logo:** take `logo:` out of the project in `LOOKS` in `shelf-core.js` and delete its file; the pack then shows
+`name`. Abbott and Motorola Solutions are white logos on a dark label. SIRIM's stands on the unpacked carton in `index.html`.
+
+**To add a logo:** save it as `assets/img/logos/<name>.webp` (transparent, about 900 px wide),
+add `logo: "<name>"` to the project in `LOOKS` in `shelf-core.js`, and add it here. A white
 logo needs a dark label. A logo is never recoloured, cropped, tilted against its pack or combined with other marks.
 The page never says "partners" or "trusted by", and the footer says whose the marks are.
 
@@ -132,7 +137,7 @@ covers about 55 answers a day on the larger model, against about 90 on the small
 
 ## Weight
 
-First view on a phone: page, styles, scripts, font, photo and seven logos, about 540 KB compressed. The 3D shelf adds three.js (190 KB
+First view on a phone: page, styles, scripts, font, photo and the logos of the first packs, about 540 KB compressed. The 3D shelf adds three.js (190 KB
 compressed), only where it is shown. PDF.js, JSZip and the on-device model load only when used.
 
 ## Checked by

@@ -554,7 +554,8 @@ test('every certificate opens with all of its pages', () => {
 });
 
 test('every logo on a pack is in the folder, and every logo in the folder is on a pack', () => {
-  const used = [...new Set(Object.values(SHELF.LOOKS).map((look) => look.logo).filter(Boolean))].map((name) => `${name}.webp`);
+  const used = [...new Set(Object.values(SHELF.LOOKS).map((look) => look.logo).filter(Boolean))].map((name) => `${name}.webp`)
+    .concat('sirim.webp');   // on the unpacked Check Your Label carton, not on a pack
   assert.deepEqual(used.sort(), fs.readdirSync(path.join(root, 'assets/img/logos')).sort());
 });
 

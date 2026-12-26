@@ -25,30 +25,30 @@
                 when a logo does not load */
   const LOOKS = {
     ir: { shape: "carton", w: 1.95, h: 1.9, d: .62, ink: "tomato", ink2: "enamel", motif: "detect", label: "slant", logo: "retailaim", name: "RetailAIM" },
-    abbott: { shape: "tin", w: 1.35, h: 1.5, ink: "sky", ink2: "enamel", motif: "chain", label: "band", name: "Abbott" },
+    abbott: { shape: "tin", w: 1.35, h: 1.5, ink: "bottle", ink2: "sky", motif: "chain", label: "plain", logo: "abbott", name: "Abbott" },
     plus: { shape: "carton", w: 1.55, h: 1.62, d: .7, ink: "butter", ink2: "tomato", motif: "layers", label: "slant", logo: "retailaim", name: "RetailAIM" },
     plusbo: { shape: "gable", w: 1.25, h: 1.78, ink: "leaf", ink2: "enamel", motif: "route", label: "slant", logo: "retailaim", name: "RetailAIM" },
     pps: { shape: "jar", w: 1.2, h: 1.3, ink: "lilac", ink2: "bottle", motif: "coins", label: "slant", logo: "retailaim", name: "RetailAIM" },
     boqv: { shape: "pouch", w: 1.3, h: 1.5, ink: "rose", ink2: "bottle", motif: "grid", label: "slant", logo: "retailaim", name: "RetailAIM" },
 
-    cyl: { shape: "carton", w: 1.5, h: 1.45, d: .5, ink: "leaf", ink2: "bottle", motif: "seal", label: "band", name: "Check Your|Label" },
+    cyl: { shape: "carton", w: 1.5, h: 1.45, d: .5, ink: "leaf", ink2: "bottle", motif: "seal", label: "arc", logo: "cyl", name: "Check Your|Label" },
     eclaps: { shape: "bottle", w: .95, h: 1.55, ink: "sky", ink2: "enamel", motif: "waves", label: "wave", logo: "eclaps", name: "eCLAPS" },
-    ccpm: { shape: "pouch", w: 1.4, h: 1.38, ink: "kraft", ink2: "bottle", motif: "bricks", label: "band", name: "CIDB CCPM" },
+    ccpm: { shape: "pouch", w: 1.4, h: 1.38, ink: "kraft", ink2: "bottle", motif: "bricks", label: "band", logo: "cidb", name: "CIDB CCPM" },
     eev: { shape: "tin", w: 1.3, h: 1.2, ink: "butter", ink2: "bottle", motif: "stars", label: "plain", logo: "eev", name: "EEV" },
-    lppeh: { shape: "gable", w: 1.15, h: 1.45, ink: "rose", ink2: "enamel", motif: "windows", label: "roof", name: "LPPEH" },
+    lppeh: { shape: "gable", w: 1.15, h: 1.45, ink: "rose", ink2: "enamel", motif: "windows", label: "arc", logo: "lppeh", name: "LPPEH" },
     ecaf: { shape: "carton", w: 1.85, h: 1.15, d: .7, ink: "lilac", ink2: "enamel", motif: "form", label: "band", name: "eCAF" },
 
-    edcfz: { shape: "tin", w: 1.3, h: 1.35, ink: "leaf", ink2: "bottle", motif: "hazard", label: "band", name: "eDCFZ" },
+    edcfz: { shape: "tin", w: 1.3, h: 1.35, ink: "leaf", ink2: "bottle", motif: "hazard", label: "band", logo: "portklang", name: "eDCFZ" },
     pims: { shape: "carton", w: 1.7, h: 1.2, d: .8, ink: "kraft", ink2: "tomato", motif: "gate", label: "side", logo: "pkfz", name: "PKFZ" },
     s73: { shape: "pouch", w: 1.25, h: 1.45, ink: "tomato", ink2: "enamel", motif: "pins", label: "arc", logo: "service73", name: "Service 73" },
     clinic: { shape: "jar", w: 1.1, h: 1.2, ink: "sky", ink2: "enamel", motif: "cross", label: "plain" },
     senai: { shape: "carton", w: 1.6, h: 1.1, d: .5, ink: "lilac", ink2: "enamel", motif: "waves", label: "band", logo: "senai", name: "Senai Airport City" },
     c4u: { shape: "tin", w: 1.3, h: 1.35, ink: "butter", ink2: "bottle", motif: "bricks", label: "arc", logo: "contractor4u", name: "Contractor4U" },
 
-    moto: { shape: "carton", w: 1.75, h: 1.25, d: .6, ink: "bottle", ink2: "butter", motif: "signal", label: "plain", name: "Motorola|Solutions" },
+    moto: { shape: "carton", w: 1.75, h: 1.25, d: .6, ink: "bottle", ink2: "butter", motif: "signal", label: "plain", logo: "motorola", name: "Motorola|Solutions" },
     aircraft: { shape: "carton", w: 1.85, h: 1.0, d: .5, ink: "steel", ink2: "enamel", motif: "plane", label: "slant", name: "MyEMRO" },
-    roadtax: { shape: "tin", w: 1.35, h: 1.2, ink: "lilac", ink2: "enamel", motif: "disc", label: "arc", name: "UiTM" },
-    bus: { shape: "pouch", w: 1.2, h: 1.25, ink: "butter", ink2: "tomato", motif: "ticket", label: "band", name: "UiTM" }
+    roadtax: { shape: "tin", w: 1.35, h: 1.2, ink: "lilac", ink2: "enamel", motif: "disc", label: "arc", logo: "uitm", name: "UiTM" },
+    bus: { shape: "pouch", w: 1.2, h: 1.25, ink: "butter", ink2: "tomato", motif: "ticket", label: "band", logo: "uitm", name: "UiTM" }
   };
   const ROUND = ["tin", "jar", "bottle"];
 

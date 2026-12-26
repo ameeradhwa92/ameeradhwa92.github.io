@@ -356,6 +356,10 @@ html:not(.deep) .facts .turn { display: none; }
 .front h3 { --gap: 4px; }
 .brand { background: #fff; margin: -30px -28px 4px; padding: 26px 28px; display: flex; align-items: center; gap: 18px; min-height: 124px; }
 .brand img { width: min(250px, 100%); height: auto; }
+.brand img.tall { width: auto; height: 92px; }
+.brand.dark { background: none; border-bottom: 2px solid var(--sky); }   /* a white logo, straight on the dark carton */
+#case-abbott .front { --ring: var(--enamel); }
+:root[data-theme="dark"] #case-abbott { --c: var(--bottle2) !important; }   /* or it sinks into the dark page */
 .brand-name { color: var(--bottle); font-size: 38px; line-height: 1; font-weight: 850; font-stretch: 112%; letter-spacing: -.035em; text-wrap: balance; }
 .state { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .state b { background: var(--enamel); color: var(--bottle); font-weight: 800; line-height: 1; padding: 7px 10px; border-radius: 3px; }

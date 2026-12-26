@@ -2414,6 +2414,36 @@ test('what the profile does not prove is at most close, in the decision and in t
   assert.doesNotMatch(reasoning.narrative, /directly covers[^.]*Kubernetes/);
 });
 
+test('the paragraph is never a chat refusal, and names a gap even when the model leaves the gaps out', async () => {
+  const posting = 'Requirements:\n- C#\n- Kubernetes\n';
+  const clef = clefByTerm({ Kubernetes: { level: choice('explicit-gap', 0.9), evidence: noEvidence } });
+  for (const refusal of ['I do not have that information; please ask Ameer directly.', "I don't have any details on that, so I suggest asking Ameer about it."]) {
+    const { reasoning } = await decide(posting, { clef, narrative: refusal });
+    assert.match(reasoning.narrative, /^Published professional evidence directly covers /, refusal);
+  }
+  const silent = await decide(posting, { clef, narrative: 'Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM.' });
+  assert.equal(silent.reasoning.narrative, 'Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM. Worth confirming in screening: Kubernetes.');
+  const honest = 'Ameer has worked in C# on RetailAIM Plus. Kubernetes is not shown in his published work.';
+  assert.equal((await decide(posting, { clef, narrative: honest })).reasoning.narrative, honest);
+});
+
+test('the paragraph gets his qualifications by name, and never gives him the degree the posting asks for', async () => {
+  const posting = "Requirements:\n- Bachelor's degree in Computer Science\n- C#\n";
+  let sent = '';
+  const ask = async (narrative) => {
+    const { reasoning, aiCalls } = await decide(posting, { narrative });
+    sent = JSON.stringify(aiCalls);
+    return reasoning.narrative;
+  };
+  for (const wrong of ['Ameer holds a recognised BSc in Computer Science and has worked in C#.', 'He has a Bachelor of Computer Science and C# experience on RetailAIM Plus.',
+    'Beliau memiliki Ijazah Sarjana Muda Sains Komputer dan pengalaman C# di RetailAIM Plus.']) {
+    assert.doesNotMatch(await ask(wrong), /BSc|Bachelor of Computer|Sarjana Muda Sains/, wrong);
+  }
+  assert.match(sent, /Bachelor of Information Technology \(Hons\.\) Intelligent Systems Engineering, UiTM Shah Alam/);
+  const right = 'He has a Bachelor of Information Technology from UiTM and has worked in C# on RetailAIM Plus.';
+  assert.match(await ask(right), /^He has a Bachelor of Information Technology from UiTM/);
+});
+
 test('an identity number is recognised with spaces as well as with hyphens', async () => {
   for (const file of ['assets/js/jd-reasoning.js', 'cloud/aimeer-worker.js']) {
     assert.match(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), /\\b\\d\{6\}\[- \]\\d\{2\}\[- \]\\d\{4\}\\b/, file);
