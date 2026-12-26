@@ -53,9 +53,6 @@
         "letterConfirmedFacts": [
           "Full Stack Web Specialist effective 2025-08-01.",
           "The redesignation letter confirms the organizational-structure change."
-        ],
-        "userProvidedContext": [
-          "Outstanding performance in the previous role."
         ]
       }
     }
@@ -903,7 +900,6 @@
       "label": "user-provided context",
       "type": "user-provided context",
       "items": [
-        "Outstanding-performance context for the redesignation was supplied by Ameer.",
         "Language ability is represented as Bahasa Malaysia native and English professional."
       ]
     }

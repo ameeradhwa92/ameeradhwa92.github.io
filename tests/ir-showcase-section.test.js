@@ -64,9 +64,11 @@ test('the survey pack lives on a measuring bench in the Survey chapter, not floa
 });
 
 test('the showcase stays honest: demo data, labelled, no link to the private app', () => {
-  assert.match(section, /data-i18n="ir\.note">Screens from IR Workforce in demo mode, with sample projects and people, and from IR Ops with product details blurred\./);
+  assert.match(section, /data-i18n="ir\.note">These screens show the first version, built in 2026 on \.NET 10 and SvelteKit, in demo mode with sample projects and people, and with product details blurred\./);
+  assert.match(section, /A rebuild on Python, FastAPI and PostgreSQL is replacing it\. It is still in development and private to the IR team\./);
   assert.doesNotMatch(html, /azurewebsites\.net/, 'the private app is not linked or named by host');
-  assert.match(section, /badge badge-private/, 'status is Live · Private');
+  assert.match(section, /badge badge-dev/, 'status is In development');
+  assert.doesNotMatch(section, /badge badge-(?:private|live)/, 'the rebuild is not presented as live');
   const card = html.match(/<div class="card card-feature">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/);
   assert.ok(card, 'the IR card leads the RetailAIM era');
   assert.match(card[0], /alt="RetailAIM IR Workforce dashboard in demo mode, with sample data"/);

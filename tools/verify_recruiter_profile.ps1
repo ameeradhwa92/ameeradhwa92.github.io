@@ -80,7 +80,6 @@ Assert-True ($previousRole.from -eq '2023-08-14') 'Previous-role start date must
 Assert-True ($previousRole.to -eq '2025-07-31') 'Previous-role end date must be 2025-07-31.'
 Assert-True ($currentRole.PSObject.Properties.Name -contains 'sourceDistinction') 'Current role must preserve source distinction.'
 Assert-True ($currentRole.sourceDistinction.PSObject.Properties.Name -contains 'letterConfirmedFacts') 'Missing letter-confirmed fact list.'
-Assert-True ($currentRole.sourceDistinction.PSObject.Properties.Name -contains 'userProvidedContext') 'Missing user-provided context list.'
 Assert-True ($profile.PSObject.Properties.Name -contains 'verifiedTenure') 'Missing source-backed verifiedTenure field.'
 Assert-True ([double]$profile.verifiedTenure.minimumYears -eq 12) 'Verified tenure must establish at least 12 years.'
 Assert-True (@($profile.verifiedTenure.intervals).Count -ge 4) 'Verified tenure must include the public career intervals.'
@@ -90,20 +89,16 @@ $requiredLetterFacts = @(
   'Full Stack Web Specialist effective 2025-08-01.',
   'The redesignation letter confirms the organizational-structure change.'
 )
-$requiredUserContext = @(
-  'Outstanding performance in the previous role.'
-)
 
 Assert-SetEqual $currentRole.sourceDistinction.letterConfirmedFacts $requiredLetterFacts 'Current-role letter-confirmed facts'
-Assert-SetEqual $currentRole.sourceDistinction.userProvidedContext $requiredUserContext 'Current-role user-provided context facts'
 
 $roleDateParity = @(
   @{ Content = $index; Needle = 'Full Stack Web Specialist</b> (effective 1 Aug 2025)'; Label = 'English timeline' },
   @{ Content = $i18n; Needle = '<b>Pakar Web Tindanan Penuh</b> (berkuat kuasa 1 Ogos 2025)'; Label = 'Bahasa Malaysia timeline' },
   @{ Content = $chatbot; Needle = 'redesignated effective 1 Aug 2025'; Label = 'English instant chatbot answer' },
   @{ Content = $chatbot; Needle = 'ditukar penetapan jawatan berkuat kuasa 1 Ogos 2025'; Label = 'Bahasa Malaysia instant chatbot answer' },
-  @{ Content = $resumeSource; Needle = 'Full Stack Web Specialist <small>— Aug 2025 – Present</small>'; Label = 'Resume current role' },
-  @{ Content = $resumeSource; Needle = 'Web Application Developer <small>— Aug 2023 – Jul 2025'; Label = 'Resume previous role' }
+  @{ Content = $resumeSource; Needle = '<span>Full Stack Web Specialist</span> <span>August 2025 to present</span>'; Label = 'Resume current role' },
+  @{ Content = $resumeSource; Needle = '<span>Web Application Developer (as Always Marketing (M) Sdn. Bhd.)</span> <span>August 2023 to July 2025</span>'; Label = 'Resume previous role' }
 )
 foreach ($surface in $roleDateParity) {
   Assert-Contains $surface.Content $surface.Needle $surface.Label
@@ -111,6 +106,24 @@ foreach ($surface in $roleDateParity) {
 
 foreach ($surface in @($index, $i18n, $chatbot, $resumeSource)) {
   Assert-True (-not [regex]::IsMatch($surface, '(?i)(promoted|specialist|pakar)[^\r\n<]{0,60}Jan(?:uary)? 2025')) 'A public role surface still associates the redesignation with Jan 2025.'
+}
+
+# Facts that stopped being true (2026-12-26). None of them may come back on a public surface.
+$retiredClaims = @(
+  '(?i)sole developer',
+  '(?i)pembangun tunggal',
+  '(?i)outstanding[- ]performance',
+  '(?i)prestasi cemerlang',
+  '(?i)14-step',
+  '(?i)14 langkah',
+  '(?i)href="https?://ecaf\.',
+  '(?i)1,100\+? automated tests'
+)
+$publicSurfaces = @{ 'index.html' = $index; 'i18n.js' = $i18n; 'chatbot.js' = $chatbot; 'aimeer-kb.txt' = $kb; 'aimeer-profile.json' = $profileRaw; 'resume.html' = $resumeSource }
+foreach ($name in $publicSurfaces.Keys) {
+  foreach ($claim in $retiredClaims) {
+    Assert-True (-not [regex]::IsMatch($publicSurfaces[$name], $claim)) "$name still carries a retired claim: $claim"
+  }
 }
 
 $diploma = @($profile.education | Where-Object qualification -eq 'Diploma in Computer Science' | Select-Object -First 1)[0]
@@ -142,7 +155,6 @@ $requiredFactSnippets = @(
   'Web Application Developer from 2023-08-14 to 2025-07-31',
   'Stated contractual notice period: three months after confirmation.',
   'organizational-structure change',
-  'outstanding performance',
   'CGPA 3.03',
   'CGPA 2.79',
   'Evidence label: professional',
@@ -155,7 +167,7 @@ foreach ($snippet in $requiredFactSnippets) {
   Assert-Contains $kb $snippet 'KB'
 }
 
-foreach ($snippet in $requiredFactSnippets[1..7]) {
+foreach ($snippet in $requiredFactSnippets[1..6]) {
   Assert-Contains $spec $snippet 'Design registry'
 }
 

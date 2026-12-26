@@ -470,5 +470,6 @@ msedge --headless --disable-gpu --no-pdf-header-footer \
   "docs/resume-source/resume.html"
 ```
 
-The portrait `<img src>` in `resume.html` is an absolute `file:///C:/Users/...` path — adjust
-it for the current machine before rendering, or the photo comes out blank.
+The page has no photo. It loads Archivo from `assets/fonts/archivo-latin.woff2` by a relative path, so
+render it from inside the repo. After rendering, check that the PDF is still two pages and that its text
+copies out in reading order: applicant-tracking systems read the text layer, not the layout.

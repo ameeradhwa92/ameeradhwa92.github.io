@@ -1,499 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
+<!-- Source of assets/resume/Ameer_Adhwa_Resume_2026.pdf. Render it with the command in CLAUDE.md. -->
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <title>Ameer Adhwa Bin Mohamad — Resume</title>
-  <style>
-    @page {
-      size: A4;
-      margin: 0;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    html,
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      color: #3d4247;
-      font-size: 9.1pt;
-      line-height: 1.31;
-    }
-
-    .page {
-      padding: 24pt 40pt 20pt 40pt;
-    }
-
-    /* ---------- Header ---------- */
-    .header {
-      display: flex;
-      align-items: flex-start;
-      gap: 16pt;
-    }
-
-    .photo {
-      width: 74pt;
-      height: 74pt;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: top center;
-      flex-shrink: 0;
-      margin-top: 2pt;
-    }
-
-    h1 {
-      font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 20pt;
-      font-weight: bold;
-      color: #1a1a1a;
-      letter-spacing: 0.2pt;
-    }
-
-    .headline {
-      color: #3f45c4;
-      font-weight: 600;
-      font-size: 10pt;
-      margin-top: 3pt;
-    }
-
-    .contact {
-      color: #5f6a72;
-      font-size: 8.6pt;
-      margin-top: 4pt;
-    }
-
-    .contact span {
-      white-space: nowrap;
-    }
-
-    .contact b {
-      color: #3f45c4;
-      font-weight: 600;
-    }
-
-    .rule {
-      border: none;
-      border-top: 2.2pt solid #1a1f44;
-      margin: 10pt 0 9pt 0;
-    }
-
-    /* ---------- Summary ---------- */
-    .summary {
-      font-size: 9.6pt;
-      color: #3d4247;
-    }
-
-    /* ---------- Sections ---------- */
-    h2 {
-      font-family: "Segoe UI", Arial, sans-serif;
-      font-style: italic;
-      font-size: 10.2pt;
-      letter-spacing: 1.1pt;
-      color: #3f45c4;
-      text-transform: uppercase;
-      margin: 9pt 0 2pt 0;
-    }
-
-    .sec-rule {
-      border: none;
-      border-top: 0.7pt solid #d2d2e6;
-      margin-bottom: 5.5pt;
-    }
-
-    /* ---------- Skills ---------- */
-    .skills {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 20pt;
-      row-gap: 5.5pt;
-    }
-
-    .skill b {
-      color: #1a1f44;
-      font-size: 9pt;
-    }
-
-    .skill div {
-      color: #5f6a72;
-      font-size: 8.8pt;
-    }
-
-    /* ---------- Experience ---------- */
-    .job {
-      display: flex;
-      gap: 14pt;
-      margin-bottom: 6pt;
-      page-break-inside: avoid;
-    }
-
-    .job.allow-break {
-      page-break-inside: auto;
-    }
-
-    .job-left {
-      width: 106pt;
-      flex-shrink: 0;
-    }
-
-    .job-left .co {
-      font-weight: 700;
-      color: #1a1f44;
-      font-size: 9.3pt;
-    }
-
-    .job-left .meta {
-      color: #7a848b;
-      font-size: 8.5pt;
-      margin-top: 1pt;
-    }
-
-    .job-right {
-      flex: 1;
-    }
-
-    .job-right .role {
-      font-weight: 700;
-      color: #1a1a1a;
-      font-size: 10.2pt;
-      margin-bottom: 3pt;
-    }
-
-    .job-right .role small {
-      font-weight: 400;
-      color: #7a848b;
-      font-style: italic;
-      font-size: 8.8pt;
-    }
-
-    .job-right .role2 {
-      margin-top: 6pt;
-    }
-
-    .job-left .note {
-      color: #7a848b;
-      font-size: 8pt;
-      font-style: italic;
-      margin-top: 3pt;
-    }
-
-    ul {
-      margin-left: 12pt;
-    }
-
-    li {
-      margin-bottom: 1.4pt;
-      padding-left: 2pt;
-    }
-
-    li b {
-      color: #1a1f44;
-    }
-
-    /* ---------- Projects ---------- */
-    .projects {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 20pt;
-      row-gap: 4pt;
-      margin-bottom: 4pt;
-    }
-
-    .proj {
-      page-break-inside: avoid;
-      font-size: 8.8pt;
-      color: #5f6a72;
-      line-height: 1.24;
-    }
-
-    .proj b {
-      color: #1a1f44;
-      font-size: 9pt;
-    }
-
-    .proj .url {
-      color: #3f45c4;
-      font-size: 8.2pt;
-      white-space: nowrap;
-    }
-
-    .proj .eol {
-      color: #9a8458;
-      font-size: 8.2pt;
-      font-style: italic;
-      white-space: nowrap;
-    }
-
-    /* ---------- Education ---------- */
-    .edu {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 22pt;
-    }
-
-    .edu b {
-      color: #1a1a1a;
-      font-size: 9.6pt;
-    }
-
-    .edu div.sub {
-      color: #5f6a72;
-      font-size: 9.1pt;
-    }
-
-    .langs {
-      margin-top: 4pt;
-      color: #5f6a72;
-      font-size: 9.1pt;
-    }
-
-    .langs b {
-      color: #1a1f44;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ameer Adhwa Bin Mohamad, Full Stack Web Specialist, résumé</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+/* One column, real text, plain headings: hiring software reads it top to bottom, and so does a person. */
+@font-face { font-family: Archivo; src: url(../../assets/fonts/archivo-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+:root { --ink: #15302B; --soft: #48625B; --butter: #FFD23F; --rail: #1D5147; }
+* { box-sizing: border-box; } body { margin: 0; background: #DDE6E3; color: var(--ink); font: 450 9.6pt/1.42 Archivo, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; } ul { list-style: square; padding-left: 4.4mm; } li::marker { color: var(--rail); } a { color: inherit; text-decoration-thickness: .7px; text-underline-offset: 2px; }
+.sheet { width: 210mm; min-height: 297mm; margin: 32px auto 60px; background: #fff; box-shadow: 0 24px 60px -30px rgb(6 26 21 / .5); }
+.in { padding: 0 17mm; }
+header { background: var(--butter); padding: 12mm 0 7mm; }
+h1 { font-weight: 840; font-size: 38.6pt; font-stretch: 93%; line-height: 1; letter-spacing: -.03em; white-space: nowrap; margin-left: -.6mm; }
+.title { font-weight: 760; font-size: 15pt; line-height: 1.2; margin-top: 2mm; letter-spacing: -.01em; } .contact { margin-top: 2.6mm; font-weight: 520; font-size: 9.4pt; line-height: 1.55; } .contact a { text-decoration: none; }
+section { margin-top: 5.4mm; } h2 { font-weight: 840; font-size: 13pt; line-height: 1; letter-spacing: -.015em; border-top: 1.9mm solid var(--rail); padding-top: 2.3mm; margin-bottom: 2.2mm; break-after: avoid; }
+h3 { font-size: 10.8pt; font-weight: 800; line-height: 1.25; break-after: avoid; } .role { display: flex; justify-content: space-between; gap: 8mm; font-weight: 650; break-after: avoid; } .role span:last-child { color: var(--soft); white-space: nowrap; }
+.job + .job { margin-top: 3.6mm; padding-top: 3mm; border-top: .3mm solid rgb(21 48 43 / .35); } .job ul { margin-top: 1.3mm; } li { break-inside: avoid; } li + li { margin-top: 1mm; } b { font-weight: 780; }
+.skills p + p, .projects p + p { margin-top: 1.1mm; } .projects p { break-inside: avoid; }
+@page { size: A4; margin: 13mm 0 11mm; } @page :first { margin-top: 0; }
+@media print { body { background: #fff; } .sheet { width: auto; min-height: 0; margin: 0; box-shadow: none; } }
+@media screen and (max-width: 820px) { body { font-size: 15px; } .sheet { width: auto; margin: 0; } .in { padding: 0 18px; } h1 { font-size: 10.4vw; white-space: normal; } .title { font-size: 19px; } .contact { font-size: 15px; } h2 { font-size: 20px; } h3 { font-size: 17px; } .role { display: block; } .role span { display: block; } ul { padding-left: 18px; } footer { height: 40px; } }
+</style>
 </head>
-
 <body>
-  <div class="page">
+<main class="sheet">
+  <header><div class="in">
+    <h1>Ameer Adhwa Bin Mohamad</h1>
+    <p class="title">Full Stack Web Specialist</p>
+    <p class="contact">Shah Alam, Selangor, Malaysia | <a href="tel:+60139610053">+60 13-961 0053</a> | <a href="mailto:ameeradhwa92@gmail.com">ameeradhwa92@gmail.com</a><br><a href="https://www.linkedin.com/in/ameeradhwa92">linkedin.com/in/ameeradhwa92</a> | <a href="https://github.com/ameeradhwa92">github.com/ameeradhwa92</a> | <a href="https://ameeradhwa92.github.io">ameeradhwa92.github.io</a></p>
+  </div></header>
+  <div class="in">
+    <section><h2>Summary</h2>
+      <p>Full stack developer with more than 12 years in web and mobile systems for consumer brands and Malaysian government agencies. Now building an image recognition platform that finds products in photos of shop shelves, with detection running in the browser. Main developer of the Abbott CRM rebuild in React and .NET 10, and consultant to the team behind RetailAIM Plus, a multi-tenant platform used by more than 20 brands in four countries.</p></section>
 
-    <div class="header">
-      <img class="photo" src="file:///C:/Users/ameer.mohamad/source/repos/ameeradhwa92.github.io/assets/img/portrait-hero.jpg" alt="">
-      <div>
-        <h1>Ameer Adhwa Bin Mohamad</h1>
-        <div class="headline">Full Stack Web Specialist &nbsp;·&nbsp; ASP.NET Core &nbsp;·&nbsp; React &nbsp;·&nbsp;
-          Azure DevOps &nbsp;·&nbsp; Multi-Tenant SaaS &nbsp;·&nbsp; Mobile</div>
-        <div class="contact">
-          <span>Shah Alam, Selangor, Malaysia</span> &nbsp;·&nbsp; <span>+60 13-961 0053</span> &nbsp;·&nbsp;
-          <span>ameeradhwa92@gmail.com</span> &nbsp;·&nbsp;
-          <span>linkedin.com/in/ameeradhwa92</span> &nbsp;·&nbsp; <span>github.com/ameeradhwa92</span> &nbsp;·&nbsp;
-          <span><b>Portfolio: ameeradhwa92.github.io</b></span>
-        </div>
-      </div>
-    </div>
-
-    <hr class="rule">
-
-    <p class="summary" style="text-align: justify;">
-      Full stack web specialist with 12+ years building web and mobile systems for enterprise and government
-      clients in Malaysia. Main developer behind <b>RetailAIM® Plus</b>, a multi-tenant ASP.NET Core SaaS platform
-      used by 20+ FMCG brands (Nestlé, Unilever, Abbott, Farm Fresh) and field-marketing operators including
-      <b>DemoPower</b> across Malaysia, Singapore, Thailand and the Philippines.
-      Current work includes rebuilding the platform's back office in React and FastAPI, re-architecting and
-      redesigning the Abbott CRM on React + .NET 10, and running the Azure DevOps CI/CD pipelines that ship all
-      of it to production. Before that, spent years delivering licensing, certification and payment systems for
-      government agencies (CIDB, SPAN, SIRIM, Port Klang Authority, Kastam) on the web and on native Android/iOS.
-    </p>
-
-    <h2>Core Technical Skills</h2>
-    <hr class="sec-rule">
-    <div class="skills">
-      <div class="skill"><b>Web &amp; Backend</b>
-        <div>ASP.NET Core (MVC), ASP.NET Framework, C#, Entity Framework (ORM), Python (FastAPI), REST &amp; SOAP APIs,
-          Laravel/PHP</div>
-      </div>
-      <div class="skill"><b>Frontend &amp; UI/UX</b>
-        <div>React, SvelteKit, TypeScript, Vite, TailwindCSS, ShadCN/Radix, React Query, three.js, GSAP, DevExpress,
-          HTML5/CSS3</div>
-      </div>
-      <div class="skill"><b>Mobile</b>
-        <div>Flutter/Dart, Android (Kotlin, Java), iOS (Swift), Ionic Framework</div>
-      </div>
-      <div class="skill"><b>Data &amp; Databases</b>
-        <div>MS SQL Server, Azure SQL, MySQL, SQLite, stored-procedure → Entity Framework migration</div>
-      </div>
-      <div class="skill"><b>Cloud &amp; DevOps</b>
-        <div>Azure DevOps (Repos, Pipelines, YAML CI/CD), Azure App Service, ARM/Bicep IaC, Playwright, Git</div>
-      </div>
-      <div class="skill"><b>Integrations</b>
-        <div>Salesforce CRM API, SAP, AutoCount ERP, iPay88, SenangPay, eGHL, PayPal, WhatsApp Business API,
-          FCM/Pushwoosh</div>
-      </div>
-    </div>
-
-    <h2>Professional Experience</h2>
-    <hr class="sec-rule">
-
-    <div class="job allow-break">
-      <div class="job-left">
-        <div class="co">RetailAIM Malaysia Sdn. Bhd.</div>
-        <div class="meta">Kuala Lumpur<br>Aug 2023 – Present</div>
-        <div class="note">Formerly the ISIT division of Always Marketing (M) Sdn. Bhd. (same organisation, continuous
-          tenure). The redesignation letter confirms the specialist designation effective 1 Aug 2025 and the
-          organisational-structure change; outstanding-performance context is supplied by Ameer.</div>
-      </div>
-      <div class="job-right">
-        <div class="role">Full Stack Web Specialist <small>— Aug 2025 – Present</small></div>
+    <section><h2>Experience</h2>
+      <div class="job"><h3>RetailAIM Malaysia Sdn. Bhd., Kuala Lumpur</h3>
+        <p class="role"><span>Full Stack Web Specialist</span> <span>August 2025 to present</span></p>
+        <p class="role"><span>Web Application Developer (as Always Marketing (M) Sdn. Bhd.)</span> <span>August 2023 to July 2025</span></p>
         <ul>
-          <li>Sole developer of <b>RetailAIM® Plus</b>, a multi-tenant ASP.NET Core MVC SaaS platform replacing the
-            legacy BackOffice/QuickView systems, serving 20+ FMCG clients (Nestlé, Unilever, Farm Fresh, Abbott) and
-            powering <b>DemoPower</b>'s in-store sampling &amp; demonstration operations in Malaysia, Singapore,
-            Thailand &amp; the Philippines, with more markets rolling out.</li>
-          <li>Building the next-generation <b>RetailAIM Plus BackOffice</b> — a React 18 + TypeScript (Vite,
-            TailwindCSS, ShadCN) front end over a Python FastAPI API, with per-tenant database resolution, JWT
-            HttpOnly-cookie auth and ASP.NET Identity password back-compat.</li>
-          <li>Built the <b>RetailAIM IR</b> platform: three legacy prototypes rebuilt as one .NET 10 + SvelteKit
-            site, released behind 1,100+ automated tests.</li>
-          <li>Re-architecting and redesigning the <b>Abbott CRM</b>: a React PWA on a .NET 10 clean-architecture API
-            (monorepo, Bicep IaC), with GSAP and three.js micro-animations across its three core flows — customer
-            registration, product purchase and receipt upload.</li>
-          <li>Migrated core business logic from MSSQL stored procedures into Entity Framework ORM models across 5
-            enterprise modules (Retail Execution, Merchandising BI, Field Sales Ordering, Stock Take Automation,
-            Consumer Insights).</li>
-          <li>Built Abbott's <b>Salesforce CRM integration</b> (API v60.0): a 14-step conditional workflow spanning dual
-            cloud environments (Azure + RetailAIM), covering account/contact creation, duplicate detection, OTP
-            verification via the Bird WhatsApp API, and digital consent capture.</li>
-          <li>Engineered the <b>Promoter Payment System</b>, a 5-level digital approval and payroll platform replacing a
-            manual Excel process — automating attendance sync, Maybank bulk-payment exports, and mobile payslip
-            distribution.</li>
-          <li>Own the full CI/CD lifecycle in Azure DevOps: branch policies, PR gates, YAML pipelines, and automated
-            releases to Azure App Service across staging and production slots.</li>
-        </ul>
-        <div class="role role2">Web Application Developer <small>— Aug 2023 – Jul 2025, as Always Marketing (M) Sdn.
-            Bhd.</small></div>
+          <li><b>Shelf image recognition, in development.</b> Main developer since September 2026 of a platform that finds products in shelf photos and gives reviewers the tools to check, correct and appeal the results. Detection runs on the reviewer’s own graphics card, and every result can be traced to a model version. Python, FastAPI, PostgreSQL, Rust, TypeScript, ONNX Runtime Web, WebGPU.</li>
+          <li><b>Abbott CRM, live.</b> Main developer of the 2026 rebuild, from an older ASP.NET site to an installable React app with a .NET 10 API and Bicep infrastructure. Each registration follows a conditional chain of up to 14 Salesforce calls, with a retry queue and a nightly report.</li>
+          <li><b>RetailAIM Plus, live.</b> Former main developer, now a consultant to the team. Multi-tenant ASP.NET Core platform for shop visits, orders, stock takes and promoters, live in Malaysia, Singapore, Thailand and the Philippines. Moved the business rules of five modules from stored procedures into Entity Framework.</li>
+          <li><b>Promoter Payment System, live.</b> Built five-level approval, attendance and payslips, with bulk payment files for Maybank. It replaced a manual Excel process.</li>
+          <li><b>Plus BackOffice, in development.</b> Built the journey-planning module in React, TypeScript and FastAPI.</li>
+          <li><b>Delivery.</b> Set up Azure DevOps pipelines with pull-request approval and staging and production slots. Runs AI coding agents under one written rulebook, with guard hooks and automated tests.</li>
+        </ul></div>
+      <div class="job"><h3>NCS Global Technology Sdn. Bhd., remote contract</h3>
+        <p class="role"><span>Android and iOS Developer</span> <span>February 2023 to August 2023</span></p>
+        <ul><li>Built features for Motorola Solutions’ public-safety Android app under strict security and test-coverage rules. Took part in code review and incident response.</li></ul></div>
+      <div class="job"><h3>TRM Nett Systems (M) Sdn. Bhd., Petaling Jaya</h3>
+        <p class="role"><span>Web and Mobile Application Developer, junior to senior</span> <span>March 2015 to January 2023</span></p>
         <ul>
-          <li>Built and scaled <b>RetailAIM®</b>, a multi-tenant workflow platform for promoter and merchandising
-            operations, supporting 10+ FMCG clients across Malaysia, Singapore &amp; Thailand.</li>
-          <li>Implemented end-to-end Azure DevOps CI/CD pipelines with enforced pull-request approvals and automated
-            staging/production deployments.</li>
-          <li>Developed and integrated REST/SOAP web services connecting the mobile app with AutoCount Accounting
-            software.</li>
-          <li>Planned and drove the technical migration path from ASP.NET Framework to .NET Core, Entity Framework &amp;
-            DevExpress.</li>
-        </ul>
-      </div>
-    </div>
+          <li>Delivered more than 15 systems for government agencies and ports, including CIDB, SPAN, SIRIM, LPPEH, Port Klang Authority and Royal Malaysian Customs.</li>
+          <li>Built licensing and certification systems with several approval levels, online payment and checks against SSM and CIDB records.</li>
+          <li>Built Service 73, a team-tracking app with geofences, job assignment and push notifications, published on Google Play and the App Store.</li>
+          <li>Introduced Flutter, first used in production for the Senai Airport City free zone, and moved the company from ZIP backups to Git.</li>
+        </ul></div>
+      <div class="job"><h3>MyEMRO Sdn. Bhd., Kuala Lumpur</h3>
+        <p class="role"><span>Web Application Developer</span> <span>September 2013 to August 2014</span></p>
+        <ul><li>Developed aircraft maintenance scheduling in Ruby on Rails, covering thousands of records per aircraft.</li></ul></div>
+    </section>
 
-    <div class="job">
-      <div class="job-left">
-        <div class="co">NCS Global Technology Sdn. Bhd.</div>
-        <div class="meta">Remote (Contract)<br>Feb 2023 – Aug 2023</div>
-      </div>
-      <div class="job-right">
-        <div class="role">Android / iOS Developer</div>
-        <ul>
-          <li>Delivered features for Motorola Solutions' <b>Public Safety Platform</b> Android application under strict
-            defense-in-depth and high-test-coverage standards.</li>
-          <li>Contributed to code review, incident response, and continuous improvement within an agile delivery team.
-          </li>
-        </ul>
-      </div>
-    </div>
+    <section><h2>Education</h2>
+      <div><h3>Bachelor of Information Technology (Hons.), Intelligent Systems Engineering</h3><p class="role"><span>UiTM Shah Alam</span> <span>2013 to 2016</span></p><p>Final-year project: an Android app that reads road tax stickers through the camera, using Tesseract OCR.</p></div>
+      <div style="margin-top:2.4mm"><h3>Diploma in Computer Science</h3><p class="role"><span>UiTM Dungun</span> <span>2010 to 2013</span></p></div>
+    </section>
 
-    <div class="job">
-      <div class="job-left">
-        <div class="co">TRM Nett Systems (M) Sdn. Bhd.</div>
-        <div class="meta">Petaling Jaya<br>Mar 2015 – Jan 2023<br>(7 yrs 10 mos)</div>
-      </div>
-      <div class="job-right">
-        <div class="role">Web &amp; Mobile Application Developer <small>— progressed Junior to Senior</small></div>
-        <ul>
-          <li>Delivered 15+ production systems for Malaysian government agencies and regulated industries (CIDB, SPAN,
-            SIRIM, Port Klang Authority, Kastam, LPPEH) spanning web, native Android/iOS, and cross-platform mobile.
-          </li>
-          <li>Built <b>Service 73</b>, a real-time GPS team-management app with geofencing, task assignment, and push
-            notifications, published to Google Play and the App Store.</li>
-          <li>Delivered multi-step approval and licensing platforms (LPPEH BIS, CIDB CCPM, SPAN eCLAPS) integrating
-            payment gateways and third-party verification services (SSM, CIDB, DAPAT, SAGA, PMS).</li>
-          <li>Pioneered <b>Flutter</b> adoption for cross-platform mobile (PKFZ Senai Airport City), eliminating
-            separate Android/iOS codebases, and introduced Git-based version control company-wide, replacing manual
-            ZIP-archive backups.</li>
-        </ul>
-      </div>
-    </div>
+    <section class="projects"><h2>Public work you can open</h2>
+      <p><b>Check Your Label</b>, SIRIM QAS International. Tells shoppers whether a product is certified. Rebuilt in Flutter in 2026, more than 100,000 downloads on Google Play. <a href="https://apps.apple.com/my/app/check-your-label/id946294548">App Store</a></p>
+      <p><b>SPAN eCLAPS</b>. Licences and permits for the water services regulator, in Laravel. <a href="https://eclaps.span.gov.my">eclaps.span.gov.my</a></p>
+      <p><b>CIDB CCPM</b>. Certification of construction products, with an Android app for site officers. <a href="https://ccpm.cidb.gov.my">ccpm.cidb.gov.my</a></p>
+      <p><b>MARii EEV Label</b>. Star ratings for energy-efficient vehicles, with reports verified by QR code. <a href="https://eev.marii.my">eev.marii.my</a></p>
+      <p><b>Port Klang eDCFZ</b>. Dangerous-cargo declarations on Android and iOS. <a href="https://edcfz.pka.gov.my">edcfz.pka.gov.my</a></p></section>
 
-    <div class="job">
-      <div class="job-left">
-        <div class="co">MyEMRO Sdn. Bhd.</div>
-        <div class="meta">Kuala Lumpur<br>Sep 2013 – Aug 2014</div>
-      </div>
-      <div class="job-right">
-        <div class="role">Web Application Developer</div>
-        <ul>
-          <li>Developed an aircraft maintenance scheduling system (Ruby on Rails) handling thousands of datasets across
-            aircraft compartments for MRO operations.</li>
-        </ul>
-      </div>
-    </div>
-
-    <h2>Notable Projects</h2>
-    <hr class="sec-rule">
-
-    <div class="projects">
-      <div class="proj"><b>RetailAIM® Plus</b> — multi-tenant ASP.NET Core MVC SaaS replacing the legacy BackOffice
-        &amp; QuickView; Retail Execution, Merchandising BI, Field Sales Ordering, Stock Take and Consumer Insights
-        modules for 20+ FMCG tenants, including <b>DemoPower</b>, Thailand's leading in-store sampling operator; live in
-        MY, SG, TH &amp; PH. <span class="url">retailaim.com</span></div>
-      <div class="proj"><b>RetailAIM Plus BackOffice (React + FastAPI)</b> — next-gen back office: React
-        18/TypeScript/TailwindCSS front end, Python FastAPI + Azure SQL backend with per-tenant DB resolution and JWT
-        cookie auth. <span class="eol">in development</span></div>
-      <div class="proj"><b>Abbott CRM Platform</b> — re-architecture &amp; redesign of the promoter CRM: React PWA +
-        .NET 10 clean-architecture monorepo, Bicep IaC; GSAP/three.js micro-animations across registration, purchase
-        and receipt upload.</div>
-      <div class="proj"><b>Promoter Payment System (PPS)</b> — 5-level digital approval &amp; payroll platform:
-        attendance sync, Maybank bulk-payment exports and mobile payslips, replacing a manual Excel workflow.</div>
-      <div class="proj"><b>RetailAIM® BackOffice &amp; QuickView</b> — administrative portal (clients, projects,
-        products, promoter scheduling) and field-operations console for transaction oversight and flow approvals.</div>
-      <div class="proj"><b>Salesforce CRM Integration (Abbott)</b> — 14-step conditional workflow across Azure and
-        RetailAIM: account/contact creation, duplicate detection, WhatsApp OTP and digital consent capture.</div>
-    </div>
-    <hr class="sec-rule">
-
-    <div class="projects">
-      <div class="proj"><b>Motorola Solutions Public Safety Platform</b> — feature development on the mission-critical
-        Android app under defense-in-depth security and high test-coverage standards (via NCS Global Technology).
-        <span class="url">motorolasolutions.com</span></div>
-      <div class="proj"><b>Service 73</b> — real-time GPS team management with geofencing, task assignment, mileage
-        tracking and push notifications; Android, iOS &amp; web. <span class="eol">retired · formerly
-          service73.com</span></div>
-      <div class="proj"><b>SIRIM CYL (Check Your Label)</b> — product-certification verification app for SIRIM QAS
-        International (IMEI/serial lookup, ePermit, TAC, SLP); later rebuilt as a Flutter clean-architecture monorepo.
-        <span class="url">live on Google Play &amp; the App Store</span></div>
-      <div class="proj"><b>CIDB CCPM</b> — construction product &amp; material certification: multi-step
-        verification/approval, blacklisting tracking, PMS payments, plus an on-site officer Android app.
-        <span class="url">ccpm.cidb.gov.my</span></div>
-      <div class="proj"><b>SPAN eCLAPS</b> — centralised licence &amp; permit system (Laravel) with SenangPay payments,
-        SSM/DAPAT/SAGA/CIDB integrations and PDF virtual certificates. <span class="url">eclaps.span.gov.my</span></div>
-      <div class="proj"><b>Kastam eCAF</b> — electronic customs administration forms for PKFZ, North Port &amp; Westport
-        with QR-coded T1 forms, DNT onboarding and gatepass integration. <span class="url">ecaf.dagangnet.com.my</span>
-      </div>
-      <div class="proj"><b>MARii EEV Label</b> — energy-efficient vehicle star-rating application for OEMs, with eGHL
-        payments and QR-verified PDF technical reports. <span class="url">eev.marii.my</span></div>
-      <div class="proj"><b>LPPEH BIS &amp; mobile app</b> — Board Information System for valuers, appraisers &amp;
-        estate agents (licensing approvals, reporting) plus a public verification app on Android &amp; iOS.
-        <span class="url">lpeph.gov.my</span></div>
-      <div class="proj"><b>ClinicPlus</b> — full clinic management: patient/doctor/drug admin, multi-queue tracking,
-        panel/cash drug pricing, invoicing and patient-dependent linking. <span class="eol">retired</span></div>
-      <div class="proj"><b>PKA eDCFZ</b> — dangerous cargo &amp; free zone declaration app with real-time Ship Call
-        Numbers, IMDG info and push status updates. <span class="url">edcfz.pka.gov.my</span></div>
-      <div class="proj"><b>PKFZ PIMS &amp; Senai Airport City FZ</b> — free-zone gate &amp; cargo apps with real-time
-        declaration and vessel status; SACFZ was the company's first Flutter production build.
-        <span class="url">pkfz.com</span></div>
-      <div class="proj"><b>CIDB Contractor4U</b> — marketplace app connecting homeowners with CIDB-registered (G1/G2)
-        contractors for quotations, enquiries and job status tracking. <span class="eol">retired</span></div>
-    </div>
-
-    <h2>Education, Certificates &amp; Languages</h2>
-    <hr class="sec-rule">
-    <div class="edu">
-      <div>
-        <b>B.IT (Hons.), Intelligent Systems Engineering</b>
-        <div class="sub">UiTM Shah Alam · 2013–2016 · awarded Mar 2016</div>
-      </div>
-      <div>
-        <b>Diploma in Computer Science</b>
-        <div class="sub">UiTM Dungun · 2010–2013 · awarded May 2013</div>
-      </div>
-    </div>
-    <div class="langs"><b>Certificates:</b> MUET Band 3 (Nov 2015) · SPM, SMK Balai Besar (2009) — viewable at
-      ameeradhwa92.github.io</div>
-    <div class="langs"><b>Languages:</b> Bahasa Malaysia (Native) · English (Professional)</div>
-
+    <section class="skills"><h2>Skills</h2>
+      <p><b>Languages:</b> C#, TypeScript, JavaScript, Python, SQL, Dart, Kotlin, Java, Swift, PHP, Rust</p>
+      <p><b>Web:</b> ASP.NET Core, .NET 10, Entity Framework, FastAPI, React, htmx, Laravel, REST and SOAP APIs, GSAP, three.js</p>
+      <p><b>Mobile:</b> Flutter, native Android, native iOS</p>
+      <p><b>Data:</b> SQL Server, Azure SQL, PostgreSQL, MySQL, SQLite</p>
+      <p><b>Cloud and delivery:</b> Azure App Service, Azure DevOps, Bicep, GitHub Actions, Playwright, Git</p>
+      <p><b>Computer vision:</b> ONNX Runtime Web, WebGPU, Tesseract OCR</p>
+      <p><b>Integrations:</b> Salesforce, SAP, AutoCount, WhatsApp Business, SenangPay, eGHL, iPay88, PayPal, Firebase</p>
+      <p><b>Spoken:</b> Malay (native), English (professional)</p></section>
+    <footer style="height:9mm"></footer>
   </div>
+</main>
 </body>
-
 </html>

@@ -42,7 +42,7 @@ If regenerating the site from scratch, feed this whole document to the builder.
 
 - RetailAIM role transition for recruiter-facing materials: Web Application Developer from 2023-08-14 to 2025-07-31, then Full Stack Web Specialist effective 2025-08-01.
 - Public notice wording for recruiter-facing materials: Stated contractual notice period: three months after confirmation.
-- The redesignation letter confirms the Full Stack Web Specialist effective 2025-08-01 change and the organizational-structure change; the outstanding performance context is user-provided context supplied by Ameer.
+- The redesignation letter confirms the Full Stack Web Specialist effective 2025-08-01 change and the organizational-structure change.
 - Recruiter-facing education facts: Diploma in Computer Science, UiTM Dungun, completed May 2013, CGPA 3.03; Bachelor of Information Technology (Hons.) Intelligent Systems Engineering, UiTM Shah Alam, completed April 2016, CGPA 2.79.
 - Recruiter-facing privacy exclusions: salary, nric, home address, date of birth, benefits, leave, medical, signatures, confidential contract language.
 - Recruiter-facing academic subject clusters:
@@ -88,8 +88,8 @@ If regenerating the site from scratch, feed this whole document to the builder.
 
 | Project | Era | URL | Status |
 |---|---|---|---|
-| RetailAIM® Plus | RetailAIM | (private SaaS — no public URL; card links to retailaim.com company site if desired) | Live |
-| RetailAIM IR Platform (Intelligent Recognition team) | RetailAIM | private, sign-in only (card links to the on-page #work showcase) | Live (private) |
+| RetailAIM® Plus (former main developer, now a consultant to the team) | RetailAIM | https://www.retailaim.com/ (the bare domain has no DNS record) | Live |
+| RetailAIM IR Platform (Intelligent Recognition team) | RetailAIM | private; never print or link its address | In development (FastAPI + PostgreSQL rebuild; replaces the .NET 10 + SvelteKit first version) |
 | RetailAIM Plus BackOffice (React+FastAPI) | RetailAIM | private | In development |
 | Abbott CRM Platform + Salesforce integration | RetailAIM | private | Live |
 | Promoter Payment System | RetailAIM | private | Live |
@@ -98,7 +98,7 @@ If regenerating the site from scratch, feed this whole document to the builder.
 | LPPEH BIS + app | TRM | https://lpeph.gov.my/ (moved from lppeh.gov.my) | Live |
 | MARii EEV Label | TRM | https://eev.marii.my/ | Live |
 | CIDB CCPM | TRM | https://ccpm.cidb.gov.my/ | Live |
-| Kastam eCAF | TRM | https://ecaf.dagangnet.com.my/ | Live |
+| Kastam eCAF | TRM | isolated network, no public link | Live (private) |
 | ClinicPlus 2019 | TRM | formerly ttdi2019.esource.my | Retired (EOL) |
 | SPAN eCLAPS | TRM | https://eclaps.span.gov.my/ | Live |
 | SIRIM CYL | TRM | Play: play.google.com/store/apps/details?id=sirim.ecommpublic · iOS: apps.apple.com/my/app/check-your-label/id946294548 | Live (both stores) |

@@ -17,7 +17,7 @@
   <!-- ?v= is the cache-busting tag. Bump it on every deploy that changes CSS or
        JS; chatbot.js reads this same tag off its own src and forwards it to the
        knowledge base and profile fetches, so this is the only place to edit. -->
-  <link rel="stylesheet" href="assets/css/style.css?v=2026-10-03g">
+  <link rel="stylesheet" href="assets/css/style.css?v=2026-12-26a">
   <script>
     document.documentElement.classList.replace('no-js', 'js');
     /* apply saved theme/language before first paint to avoid flashes */
@@ -377,8 +377,8 @@
           <p class="ir-lede reveal" data-i18n="ir.lede">Intelligent Recognition turns merchandisers' shelf photos into compliance scores for FMCG brands. The tools around it had grown up as separate prototypes, so I rebuilt them as one platform: a work-management app for the IR team, a phone-first product survey, and the insights and appeal screens that close the loop.</p>
           <dl class="ir-facts reveal">
             <div><dt data-i18n="ir.fact.role">Role</dt><dd data-i18n="ir.fact.roleV">Design, build &amp; release — end to end</dd></div>
-            <div><dt data-i18n="ir.fact.stack">Stack</dt><dd>.NET 10 · EF Core · SvelteKit · three.js · Azure</dd></div>
-            <div><dt data-i18n="ir.fact.status">Status</dt><dd><span class="badge badge-private"><span class="dot"></span><span data-i18n="badge.live-private">Live · Private</span></span></dd></div>
+            <div><dt data-i18n="ir.fact.stack">Stack</dt><dd>Python · FastAPI · PostgreSQL · TypeScript · WebGPU · Rust · Azure</dd></div>
+            <div><dt data-i18n="ir.fact.status">Status</dt><dd><span class="badge badge-dev"><span class="dot"></span><span data-i18n="badge.dev">In Development</span></span></dd></div>
           </dl>
         </div>
       </div>
@@ -531,13 +531,13 @@
         </article>
       </div>
 
-      <p class="ir-note" data-i18n="ir.note">Screens from IR Workforce in demo mode, with sample projects and people, and from IR Ops with product details blurred. Both apps are private to the IR team, behind their sign-in.</p>
+      <p class="ir-note" data-i18n="ir.note">These screens show the first version, built in 2026 on .NET 10 and SvelteKit, in demo mode with sample projects and people, and with product details blurred. A rebuild on Python, FastAPI and PostgreSQL is replacing it. It is still in development and private to the IR team.</p>
     </div>
 
     <!-- under the hood -->
     <div class="ir-engine wrap">
       <div class="ir-engine-head reveal">
-        <p class="eyebrow" data-i18n="ir.eng.eyebrow">Under the hood</p>
+        <p class="eyebrow" data-i18n="ir.eng.eyebrow">Under the hood of the first version</p>
         <h3 data-i18n="ir.eng.h3">One site, one release, <em>every test first</em>.</h3>
       </div>
       <div class="ir-numbers">
@@ -623,7 +623,7 @@
             <li class="route-stop" data-lat="3.1390" data-lng="101.6869" data-kind="place" data-zoom="1.65">
               <span class="route-stop-year" data-i18n="globe.retailaim.year">Aug 2023 — Present</span>
               <b class="route-stop-place" data-i18n="globe.retailaim.place">Kuala Lumpur</b>
-              <span class="route-stop-desc" data-i18n="globe.retailaim.desc">RetailAIM Malaysia — sole developer of RetailAIM® Plus, now Full Stack Web Specialist.</span>
+              <span class="route-stop-desc" data-i18n="globe.retailaim.desc">RetailAIM Malaysia — Full Stack Web Specialist, main developer of RetailAIM IR and the Abbott CRM rebuild.</span>
             </li>
             <li class="route-stop" data-lat="7.5" data-lng="109.5" data-kind="region" data-zoom="3">
               <span class="route-stop-year" data-i18n="globe.sea.year">Today</span>
@@ -788,12 +788,12 @@
               <p class="card-client" data-i18n="ecaf.client">Kastam DiRaja Malaysia · Customs</p>
               <h4 data-i18n="ecaf.title">eCAF — Electronic Customs Forms</h4>
               <p data-i18n="ecaf.desc">Customs administration declarations for PKFZ, North Port &amp; Westport —
-                 QR-coded T1 forms, DNT onboarding and gatepass integration.</p>
+                 QR-coded T1 forms, DNT onboarding and gatepass integration. It runs on an isolated
+                 network, so there is no public link.</p>
               <div class="tags"><span>ASP.NET</span><span>DNT</span><span>QR</span></div>
             </div>
             <div class="card-foot">
-              <span class="badge badge-live"><span class="dot"></span><span data-i18n="badge.live-restricted">Live · Restricted</span></span>
-              <a class="card-link" href="https://ecaf.dagangnet.com.my/" target="_blank" rel="noopener">ecaf.dagangnet.com.my</a>
+              <span class="badge badge-private"><span class="dot"></span><span data-i18n="badge.live-restricted">Live · Restricted</span></span>
             </div>
           </div>
 
@@ -925,11 +925,11 @@
         <h3 class="era-title" data-i18n="era6.title">The SaaS era — RetailAIM®</h3>
         <p class="era-role" data-i18n="era6.role"><b>RetailAIM Malaysia Sdn. Bhd.</b> (formerly Always Marketing) ·
           Web Application Developer → <b>Full Stack Web Specialist</b> (effective 1 Aug 2025)</p>
-        <p class="era-desc" data-i18n="era6.desc">Sole developer of <b>RetailAIM® Plus</b> — a multi-tenant ASP.NET Core SaaS
-          platform serving 20+ FMCG brands and DemoPower's field operations across four countries.
-          Currently rebuilding the back office in <b>React + FastAPI</b>, re-architecting and redesigning the
-          Abbott CRM on a <b>.NET 10 clean-architecture</b> monorepo, building the <b>RetailAIM IR</b> platform for the
-          Intelligent Recognition team, and running every Azure DevOps pipeline that ships it all.</p>
+        <p class="era-desc" data-i18n="era6.desc">Main developer of <b>RetailAIM IR</b>, an image-recognition platform for shelf
+          photos, and of the 2026 Abbott CRM rebuild on <b>React + .NET 10</b>. Former main developer of
+          <b>RetailAIM® Plus</b>, the multi-tenant ASP.NET Core SaaS platform serving 20+ FMCG brands and
+          DemoPower's field operations across four countries, and now a consultant to its team. Also built the
+          journey-planning module of the next back office in <b>React + FastAPI</b>.</p>
 
         <div class="cards">
           <div class="card card-feature">
@@ -937,13 +937,13 @@
             <div class="card-body">
               <p class="card-client" data-i18n="rair.client">RetailAIM · Intelligent Recognition team</p>
               <h4 data-i18n="rair.title">RetailAIM IR Platform</h4>
-              <p data-i18n="rair.desc">One .NET 10 site for the IR team — a SvelteKit work-management app, a phone-first product
-                 survey with a barcode reader and a live 3D pack, and the insights and final-appeal screens, shipped by an
-                 Azure DevOps release that runs 1,100+ automated tests first.</p>
-              <div class="tags"><span>.NET 10</span><span>SvelteKit</span><span>three.js</span><span>Playwright</span><span>Azure</span></div>
+              <p data-i18n="rair.desc">Finds products in photos of shop shelves and gives reviewers the tools to check, correct and
+                 appeal the results. Detection runs in the reviewer's own browser, and every result can be traced to a
+                 model version. The screen shown is from the first version.</p>
+              <div class="tags"><span>FastAPI</span><span>PostgreSQL</span><span>TypeScript</span><span>WebGPU</span><span>Rust</span></div>
             </div>
             <div class="card-foot">
-              <span class="badge badge-private"><span class="dot"></span><span data-i18n="badge.live-private">Live · Private</span></span>
+              <span class="badge badge-dev"><span class="dot"></span><span data-i18n="badge.dev">In Development</span></span>
               <a class="card-link" href="#work" data-i18n="rair.see">See the workflows ↑</a>
             </div>
           </div>
@@ -997,10 +997,10 @@
             <div class="card-body">
               <p class="card-client" data-i18n="abbott.client">Abbott Nutrition · Healthcare</p>
               <h4 data-i18n="abbott.title">Abbott CRM + Salesforce Integration</h4>
-              <p data-i18n="abbott.desc">Being re-architected and redesigned as a React PWA + .NET 10 clean-architecture
+              <p data-i18n="abbott.desc">Rebuilt in 2026 as a React PWA + .NET 10 clean-architecture
                  monorepo, with GSAP and three.js micro-animations across customer registration, product
-                 purchase and receipt upload. Runs a 14-step conditional Salesforce API v60.0 workflow across
-                 dual clouds — duplicate detection, WhatsApp OTP via Bird API, digital consent capture.</p>
+                 purchase and receipt upload. Each registration runs a conditional chain of up to
+                 14 Salesforce API v60.0 calls across dual clouds — duplicate detection, WhatsApp OTP via Bird API, digital consent capture.</p>
               <div class="tags"><span>React PWA</span><span>.NET 10</span><span>GSAP</span><span>Salesforce</span><span>Bicep IaC</span></div>
             </div>
             <div class="card-foot">
@@ -1251,23 +1251,23 @@
     </form>
   </section>
 
-  <script src="assets/js/i18n.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/main.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/jd-extractor.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/jd-matcher.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/jd-reasoning.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/chatbot.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/route-globe-core.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/route-globe.js?v=2026-10-03g" defer></script>
+  <script src="assets/js/i18n.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/main.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/jd-extractor.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/jd-matcher.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/jd-reasoning.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/chatbot.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/route-globe-core.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/route-globe.js?v=2026-12-26a" defer></script>
   <!-- Private mode's pure half; chatbot.js reads window.AIMEER_LOCAL lazily, so it may load after it -->
-  <script src="assets/js/aimeer-local-core.js?v=2026-10-03g" defer></script>
+  <script src="assets/js/aimeer-local-core.js?v=2026-12-26a" defer></script>
   <!-- GSAP is pinned by path (assets/vendor/README.md); motion.js and ir-showcase.js
        treat a missing window.gsap as "no motion" and leave the page static. -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
-  <script src="assets/js/ir-core.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/ir-showcase.js?v=2026-10-03g" defer></script>
-  <script src="assets/js/motion.js?v=2026-10-03g" defer></script>
+  <script src="assets/js/ir-core.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/ir-showcase.js?v=2026-12-26a" defer></script>
+  <script src="assets/js/motion.js?v=2026-12-26a" defer></script>
 </body>
 </html>
