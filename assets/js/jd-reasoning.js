@@ -37,7 +37,7 @@
     /\bnric\b/i,
     /\bmy[- ]?kad\b/i,
     /\b(?:ic|i\/c)\s*(?:no\.?|number)\b/i,
-    /\b\d{6}-\d{2}-\d{4}\b/,
+    /\b\d{6}[- ]\d{2}[- ]\d{4}\b/,
     /\bhome\s+address\b/i,
     /\bdate\s+of\s+birth\b/i,
     /\bpassport\s*(?:no\.?|number)\b/i,
@@ -82,6 +82,8 @@
     verificationQuestion: 320
   };
   var MAX_EVIDENCE_REFS = 4;
+  /* the Worker's JD_REASONING_EVIDENCE_MAX */
+  var MAX_EVIDENCE_RECORDS = 24;
   var MAX_CAPABILITIES = 4;
   var MATCH_LEVEL_FACTORS = {
     "direct-professional": 1,
@@ -418,24 +420,37 @@
     });
   }
 
-  /* The deterministic match lists carry their own copies of the same ids, and the Worker validates
-     those against the evidence ids the payload declares. Leaving an uncitable id here would fail
-     the request at the body check instead — the same outage, one layer earlier. */
-  function stripUncitableRefs(compactResult, registryById) {
+  /* The match lists cover the whole posting, not only the requirements that are sent, and carry their own
+     copies of the evidence ids. The Worker refuses an id that the request does not declare, so only the
+     declared ones may stay. A line with someone's personal identifier in it is not sent at all. */
+  function screenMatchLists(compactResult, sentRecords, privacyTerms) {
+    var sent = sentRecords.map(function (record) { return record.id; });
     ["strongMatches", "partialMatches", "gaps", "unverified"].forEach(function (key) {
-      if (!Array.isArray(compactResult[key])) return;
-      compactResult[key] = compactResult[key].map(function (item) {
-        item.evidenceRefs = keepCitableRefs(item.evidenceRefs, registryById);
+      compactResult[key] = compactResult[key].filter(function (item) {
+        return !containsPrivacyTerms(item.term, privacyTerms);
+      }).map(function (item) {
+        item.evidenceRefs = item.evidenceRefs.filter(function (id) { return sent.indexOf(id) !== -1; });
         return item;
       });
     });
     return compactResult;
   }
 
+  /* The requirement lines come from the same posting as the prose, so they pass the same screen: a skill
+     keeps its name without the line it stood in, and a free line is left out. */
+  function screenRequirements(requirements, privacyTerms) {
+    return requirements.filter(function (requirement) {
+      return !containsPrivacyTerms(requirement.term, privacyTerms);
+    }).map(function (requirement) {
+      if (containsPrivacyTerms(requirement.original, privacyTerms)) requirement.original = requirement.term;
+      return requirement;
+    });
+  }
+
   function buildInput(normalizedJd, deterministicResult, profile, language) {
-    var requirements = selectRequirements((Array.isArray(deterministicResult && deterministicResult.requirements)
-      ? deterministicResult.requirements : []).map(compactRequirement), REQUIREMENT_BUDGET);
     var privacyTerms = getPrivacyTerms(profile);
+    var found = Array.isArray(deterministicResult && deterministicResult.requirements) ? deterministicResult.requirements : [];
+    var requirements = selectRequirements(screenRequirements(found.map(compactRequirement), privacyTerms), REQUIREMENT_BUDGET);
 
     var registryById = Object.create(null);
     var recruiterEvidence = Array.isArray(profile && profile.recruiterEvidence) ? profile.recruiterEvidence : [];
@@ -461,7 +476,13 @@
       }
     }
 
-    var evidenceRegistry = Object.keys(referencedIds).sort().map(function (id) {
+    /* A match without a record of its own, such as the degree, still has to be judged against something,
+       and the Worker refuses a request that claims a match and names no evidence. */
+    var ids = Object.keys(referencedIds);
+    if (!ids.length && requirements.some(function (requirement) { return baseFactorForRequirement(requirement) > 0; })) {
+      ids = Object.keys(registryById).filter(function (id) { return isCitableEvidence(registryById[id]); }).slice(0, MAX_EVIDENCE_RECORDS);
+    }
+    var evidenceRegistry = ids.sort().map(function (id) {
       return registryById[id];
     }).filter(Boolean);
 
@@ -469,7 +490,7 @@
       language: language === "ms" ? "ms" : "en",
       jdText: buildScreenedJdText(normalizedJd, privacyTerms),
       requirements: requirements,
-      deterministicResult: stripUncitableRefs(compactDeterministicResult(deterministicResult || {}), registryById),
+      deterministicResult: screenMatchLists(compactDeterministicResult(deterministicResult || {}), evidenceRegistry, privacyTerms),
       evidenceRegistry: evidenceRegistry,
       capabilityVocabulary: buildCapabilityVocabulary(evidenceRegistry)
     };
@@ -756,17 +777,79 @@
     return activeWeight ? Math.round(clampScore((weightedScore / activeWeight) * 100)) : 0;
   }
 
-  function buildSections(entries) {
+  function provenLevel(requirement) {
+    return requirement.evidenceType === "academic" ? "academic-foundation" : "direct-professional";
+  }
+
+  var DENIALS = ["unverified", "explicit-gap", "learning-bridge"];
+
+  /* What the published profile proves stands, whatever the AI says about it. It sometimes answers
+     "unverified" or "adjacent" for a requirement the keyword pass settled, years of experience above all,
+     and the report then said two things about one requirement. The doubt shows in the confidence: low when
+     the AI denied the proof, medium when it only placed it lower. Years are arithmetic on published dates,
+     so they are certain. */
+  function keywordVerdict(requirement, answered) {
     return {
-      verifiedStrengths: entries.filter(function (entry) { return entry.verified; }),
-      transferableAdvantages: entries.filter(function (entry) { return entry.lifted; }),
+      matchLevel: provenLevel(requirement),
+      recruiterIntent: "",
+      expectedOutcome: "",
+      evidenceRefs: requirement.evidenceRefs.slice(),
+      transferableCapabilities: [],
+      limitation: "",
+      recruiterFraming: "",
+      verificationQuestion: "",
+      confidence: requirement.yearsRequired !== null ? "high" : DENIALS.indexOf(answered.matchLevel) !== -1 ? "low" : "medium",
+      probability: null
+    };
+  }
+
+  function contradictsProof(requirement, reasoningItem) {
+    return !!reasoningItem && verifiedFactorForRequirement(requirement) > 0 &&
+      reasoningItem.matchLevel !== provenLevel(requirement);
+  }
+
+  /* Every requirement belongs to exactly one of the report's lists. */
+  function sectionOf(entry) {
+    if (entry.verified) return "done";
+    if (entry.matchLevel === "learning-bridge") return "missing";
+    if (entry.lifted || entry.classification === "partial") return "close";
+    if (entry.matchLevel === "explicit-gap" || entry.classification === "gap") return "gap";
+    return "missing";
+  }
+
+  /* The AI judges at most REQUIREMENT_BUDGET requirements, best-evidenced first, so on a long posting
+     the ones it never saw lean towards what is missing. They are listed by name, so that the report does
+     not look better than the posting. Free-text lines are kept apart: they are sentences, not skills, and
+     the keyword pass cannot tell whether he meets them. */
+  function buildUnjudged(allRequirements, judged) {
+    var seen = Object.create(null);
+    judged.forEach(function (requirement) { seen[requirement.id] = true; });
+    var rest = (Array.isArray(allRequirements) ? allRequirements : []).filter(function (requirement) {
+      return requirement && requirement.id && !seen[requirement.id];
+    });
+    function named(classifications) {
+      return rest.filter(function (requirement) {
+        return requirement.named && classifications.indexOf(requirement.classification) !== -1;
+      }).map(function (requirement) { return requirement.said || requirement.term; });
+    }
+    return {
+      done: named(["strong"]),
+      close: named(["partial"]),
+      missing: named(["gap", "unverified"]),
+      lines: rest.filter(function (requirement) { return !requirement.named; }).map(function (requirement) { return requirement.term; })
+    };
+  }
+
+  function buildSections(entries) {
+    function inSection(name) {
+      return entries.filter(function (entry) { return sectionOf(entry) === name; });
+    }
+    return {
+      verifiedStrengths: inSection("done"),
+      transferableAdvantages: inSection("close"),
       learningBridges: entries.filter(function (entry) { return entry.matchLevel === "learning-bridge"; }),
-      explicitGaps: entries.filter(function (entry) {
-        return entry.matchLevel === "explicit-gap" || entry.classification === "gap";
-      }),
-      unverifiedRequirements: entries.filter(function (entry) {
-        return entry.matchLevel === "unverified" || entry.classification === "unverified";
-      }),
+      explicitGaps: inSection("gap"),
+      unverifiedRequirements: inSection("missing"),
       limitations: entries.filter(function (entry) { return !!entry.limitation; }).map(function (entry) {
         return {
           requirementId: entry.requirementId,
@@ -788,6 +871,9 @@
      came from the model, so "82% · Confidence: Low" could appear with neither number wrong and the
      pair still misleading. Thresholds mirror buildConfidence's three bands in jd-matcher.js so the
      AI and fallback paths stay comparable.
+     What the profile proves stands on published work, not on the AI's word, so there the AI can only add
+     to it: a proven requirement counts as medium, and as high when the AI agrees. Without that, a job he
+     has done from top to bottom was reported as a strong fit with low confidence.
      Returns "" when nothing valid was supplied; mergeResult then leaves the property off entirely
      rather than defaulting, so the renderer can tell "the model said low" from "the model said
      nothing" and fall back to the keyword label for the latter. */
@@ -798,7 +884,8 @@
     for (var index = 0; index < entries.length; index += 1) {
       var confidence = entries[index] && entries[index].confidence;
       if (CONFIDENCE_LEVELS.indexOf(confidence) === -1) continue;
-      total += CONFIDENCE_WEIGHTS[confidence];
+      total += !entries[index].verified ? CONFIDENCE_WEIGHTS[confidence]
+        : confidence === "low" ? CONFIDENCE_WEIGHTS.medium : CONFIDENCE_WEIGHTS.high;
       counted += 1;
     }
     if (!counted) return "";
@@ -820,19 +907,37 @@
       evidenceIndex[evidenceRegistry[evidenceIndexPosition].id] = evidenceRegistry[evidenceIndexPosition];
     }
 
+    /* the keyword pass's own copy of each requirement also holds the posting's wording and the
+       project names, which never leave the browser */
+    var detailById = Object.create(null);
+    (Array.isArray(result.requirements) ? result.requirements : []).forEach(function (detail) {
+      if (detail && detail.id) detailById[detail.id] = detail;
+    });
+
     var requirementReasoning = [];
     for (var requirementIndex = 0; requirementIndex < inputRequirements.length; requirementIndex += 1) {
       var requirement = inputRequirements[requirementIndex];
+      var detail = detailById[requirement.id] || {};
       var reasoningItem = reasoningMap[requirement.id];
+      if (contradictsProof(requirement, reasoningItem)) reasoningItem = keywordVerdict(requirement, reasoningItem);
+      /* what the profile does not prove is at most close, however sure the AI is. The Worker has the same rule */
+      else if (reasoningItem && reasoningItem.matchLevel === "direct-professional" && !(verifiedFactorForRequirement(requirement) > 0)) {
+        reasoningItem = Object.assign({}, reasoningItem, { matchLevel: "adjacent-professional" });
+      }
       var evidenceRecords = reasoningItem ? resolveEvidenceRecords(reasoningItem.evidenceRefs, evidenceIndex) : [];
       var baseFactor = baseFactorForRequirement(requirement);
       var effectiveFactor = effectiveFactorForRequirement(requirement, reasoningItem, evidenceRecords);
       requirementReasoning.push({
         requirementId: requirement.id,
         term: requirement.term,
+        said: detail.said || "",
+        named: detail.named !== false,
+        original: requirement.original,
+        evidence: Array.isArray(detail.evidence) ? detail.evidence.slice() : [],
         strength: requirement.strength,
         category: requirement.category,
         classification: requirement.classification,
+        evidenceType: requirement.evidenceType,
         yearsRequired: requirement.yearsRequired,
         specificHandsOn: requirement.specificHandsOn,
         matchLevel: reasoningItem ? reasoningItem.matchLevel : (requirement.classification === "strong" ? "direct-professional" : requirement.classification === "gap" ? "explicit-gap" : "unverified"),
@@ -892,6 +997,7 @@
       ? clipText(reasoning.overall.narrative, FIELD_LIMITS.narrative)
       : clipText(reasoning && reasoning.narrative, FIELD_LIMITS.narrative);
     result.sections = buildSections(requirementReasoning);
+    result.unjudged = buildUnjudged(result.requirements, inputRequirements);
     result.reasoningEngine = reasoning && reasoning.engine === "clef" ? "clef" : "llm";
     var aiConfidence = aggregateAiConfidence(requirementReasoning);
     if (aiConfidence) result.aiConfidence = aiConfidence;

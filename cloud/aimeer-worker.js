@@ -1,7 +1,7 @@
 /* AIMeer cloud relay — Cloudflare Worker + Workers AI.
    AIMeer's only AI tier since the on-device WebLLM model was retired (2026-10). Two models on the
    one AI binding: Cloudflare's Clef-flash decides (chat triage, recruiter JD match levels and
-   evidence), OpenAI's gpt-oss-20b writes (chat answers, summaries, the JD narrative). Both are
+   evidence), OpenAI's gpt-oss-120b writes (chat answers, summaries, the JD narrative). Both are
    first-party Workers AI models, billed against the free 10,000 neurons a day. (TypeSafe's Jev
    was the decision model until 2026-10-03: as a third-party model it bills against AI Gateway
    credit, not the free allowance, and failed every call with error 2021.)
@@ -23,18 +23,20 @@
    deployed by hand, and a paste that silently does not take effect looks exactly like a fix that
    did not work. That cost several rounds of debugging: the same failures kept coming back because
    the revision under test was never the revision deployed. */
-const WORKER_REVISION = "2026-10-03-clef-3";
+const WORKER_REVISION = "2026-12-26-oss120-2";
 
 const SITE = "https://ameeradhwa92.github.io";
 const KB_URL = SITE + "/assets/data/aimeer-kb.txt";
 const PROFILE_URL = SITE + "/assets/data/aimeer-profile.json";
 const ALLOWED_ORIGINS = [SITE, "http://localhost:8080", "http://127.0.0.1:8080"];
-/* The text model. gpt-oss-20b replaced Llama 3.1 8B on 2026-10-03. It is a reasoning model: its
-   hidden reasoning tokens count against max_tokens, so every call asks for low effort and adds
+/* The text model. gpt-oss-120b replaced gpt-oss-20b on 2026-12-26: asked eight visitor questions,
+   the smaller one said "roughly three years" of .NET (it is since 2015) and invented billing in
+   RetailAIM Plus. It costs about 1.75 times as many neurons for each token read. Both are reasoning
+   models: the hidden reasoning tokens count against max_tokens, so every call asks for low effort and adds
    TEXT_REASONING_HEADROOM on top of the visible-answer budget it used to have. A budget spent
    entirely on reasoning comes back as empty content, which every caller already treats as a miss
    (chat falls back to the instant tier, the JD modes report json-invalid:empty). */
-const MODEL = "@cf/openai/gpt-oss-20b";
+const MODEL = "@cf/openai/gpt-oss-120b";
 const TEXT_REASONING_EFFORT = "low";
 const TEXT_REASONING_HEADROOM = 640;
 const JD_EXPLANATION_JD_MAX = 12000;
@@ -254,7 +256,7 @@ const PERSONAL_IDENTIFIER_PATTERNS = [
   /\bnric\b/i,
   /\bmy[- ]?kad\b/i,
   /\b(?:ic|i\/c)\s*(?:no\.?|number)\b/i,
-  /\b\d{6}-\d{2}-\d{4}\b/,
+  /\b\d{6}[- ]\d{2}[- ]\d{4}\b/,
   /\bhome\s+address\b/i,
   /\bdate\s+of\s+birth\b/i,
   /\bpassport\s*(?:no\.?|number)\b/i,
@@ -278,7 +280,9 @@ const HTML_MARKUP_PATTERN = /<\s*\/?\s*[a-z][^>]*>|<!--[\s\S]*?-->|<!--|-->/i;
 const PERSONA_HEAD =
   "You are AIMeer, the AI twin of Ameer Adhwa on his portfolio website. You speak about Ameer in the third person, " +
   "warmly and professionally. Answer visitors' questions using ONLY the facts below. " +
-  "Keep answers short (2-5 sentences), factual and friendly. If the question is in Bahasa Malaysia, reply in formal " +
+  "Keep answers short (2-5 sentences), factual and friendly. Write plain sentences: no Markdown, no tables, no bullet " +
+  "points, no headings. When a question covers several projects (which, how many, what kind), use the index of projects " +
+  "and name every one it lists. If the question is in Bahasa Malaysia, reply in formal " +
   "Bahasa Malaysia; otherwise reply in English. If the answer is not in the facts, say you do not have that " +
   "information and suggest asking Ameer directly — the chat will show WhatsApp and email buttons for that. " +
   "Never invent projects, employers, dates or links.\n\n";
@@ -416,9 +420,11 @@ const JD_DECIDE_NARRATIVE_MAX = 600;
 /* Plain text, not JSON: the narrative is the only free prose in a jd-decide report, and a text
    model writes a paragraph reliably where it does not reliably write a schema. */
 const JD_DECIDE_NARRATIVE_PROMPT =
-  "Write one recruiter-facing paragraph, at most 600 characters, summarising how Ameer's published evidence fits a role. " +
+  "Write at most three short, plain sentences for a recruiter, 400 characters in all, on how Ameer's published work fits a role. " +
+  "Start with what he has done before: the years if the role asks for them, then the main technologies, with one or two projects named in their evidence. " +
+  "Then name what is missing or not shown, with everything in notShown. Never say that nothing is missing. No praise, no filler. " +
   "The per-requirement decisions and the fit band were already made by a decision model and are final: do not change them, " +
-  "do not add a score or percentage, and do not invent evidence, employers or projects. Lead with strengths and be plain about gaps. " +
+  "do not add a score or percentage, and do not invent evidence, employers or projects. " +
   "Plain text only — no JSON, no markdown, no bullet points, no preamble.";
 
 export default {
@@ -910,7 +916,7 @@ async function runJdDecideMode(env, cors, body) {
   const decided = assembleJdDecisions(input, registry, call.answers);
   if (!decided.ok) return jdDecideFailure(cors, "decide", decided.error);
 
-  const narrative = await writeJdDecideNarrative(env, input, decided, registry);
+  const narrative = await writeJdDecideNarrative(env, input, decided, registry, profile.skillEvidence);
   return json({
     reasoning: JSON.stringify({
       narrative,
@@ -1030,9 +1036,16 @@ function assembleJdDecisions(input, registry, answers) {
    confident. */
 function decideRequirement(requirement, level, evidence, registryById, vocabulary, language) {
   /* An unreadable or unsure Clef answer falls back to the keyword verdict, and is reported like a
-     demotion: low confidence, no probability, so the card shows no confidence bar for it. */
-  const guarded = !level || level.probability < CLEF_DECISION_MIN;
+     demotion: low confidence, no probability, so the card shows no confidence bar for it. So does a
+     confident denial of something the profile proves, years of experience above all. A milder answer is
+     relayed as it is: the browser shows the proven level (contradictsProof in assets/js/jd-reasoning.js),
+     and the narrative is written from it (levelForNarrative). */
+  const proven = provenByKeywords(requirement);
+  const deniesProof = proven && !!level && ["explicit-gap", "unverified", "learning-bridge"].includes(level.choice);
+  const guarded = !level || level.probability < CLEF_DECISION_MIN || deniesProof;
   let matchLevel = guarded ? keywordMatchLevel(requirement) : level.choice;
+  /* what the profile does not prove is at most close. The browser has the same rule (mergeResult) */
+  if (matchLevel === "direct-professional" && !proven) matchLevel = "adjacent-professional";
   const probability = guarded ? null : level.probability;
   let demoted = guarded;
 
@@ -1042,11 +1055,12 @@ function decideRequirement(requirement, level, evidence, registryById, vocabular
       .sort((left, right) => evidence.probabilities[right] - evidence.probabilities[left])
       .map((id) => registryById.get(id))
     : [];
-  /* A keyword verdict cites the keyword pass's own evidence first, then whatever Clef picked. */
-  const keywordCited = guarded
+  /* A keyword verdict cites the keyword pass's own evidence first, then whatever Clef picked. When Clef
+     agrees with the proof, its own pick comes first, and the keyword pass's record stands in for none. */
+  const keywordCited = guarded || proven
     ? requirement.evidenceRefs.filter((id) => registryById.has(id)).map((id) => registryById.get(id))
     : [];
-  const ranked = keywordCited.concat(clefRanked.filter((record) => !keywordCited.includes(record)));
+  const ranked = [...new Set(guarded ? [...keywordCited, ...clefRanked] : [...clefRanked, ...keywordCited])];
 
   let cited = null;
   const allowedTypes = JD_REASONING_MATCH_EVIDENCE_TYPES[matchLevel];
@@ -1069,7 +1083,9 @@ function decideRequirement(requirement, level, evidence, registryById, vocabular
     matchLevel === "transferable-professional" || matchLevel === "learning-bridge")
     ? cited.capabilities.filter((capability) => vocabulary.has(clipText(capability, 120))).slice(0, 4)
     : [];
-  const confidence = demoted || probability === null
+  /* years are arithmetic on published dates, so they are certain even when Clef is not */
+  const certainYears = guarded && proven && requirement.yearsRequired !== null && !!cited;
+  const confidence = certainYears ? "high" : demoted || probability === null
     ? "low"
     : probability >= 0.8 ? "high" : probability >= 0.55 ? "medium" : "low";
   const copy = jdDecideCopy(language, matchLevel, requirement.term, cited);
@@ -1088,6 +1104,13 @@ function decideRequirement(requirement, level, evidence, registryById, vocabular
   };
   if (!demoted && probability !== null) decision.probability = Math.round(probability * 1000) / 1000;
   return decision;
+}
+
+/* The same test as verifiedFactorForRequirement in assets/js/jd-reasoning.js; change both or neither. */
+function provenByKeywords(requirement) {
+  return requirement.classification === "strong" &&
+    (requirement.evidenceType === "professional" ||
+      (requirement.evidenceType === "academic" && requirement.category === "educationCoursework"));
 }
 
 /* The keyword pass's verdict as a match level, for requirements Clef was unsure about. strong and
@@ -1221,16 +1244,47 @@ const JD_DECIDE_BAND_LABELS = {
 /* The one generated paragraph. The text model sees the decisions and the band, never the JD prose
    and never a schema; anything that looks like a schema, markup or a percentage of its own is
    discarded for the templated paragraph, so the narrative can never contradict the decisions. */
-async function writeJdDecideNarrative(env, input, decided, registry) {
-  const registryById = new Map(registry.map((record) => [record.id, record]));
+/* What the profile proves keeps its level in the paragraph, as it does in the report. That includes what
+   leaves here as "unverified" only because there is no record to cite, such as the degree. */
+function levelForNarrative(requirement, decision) {
+  return provenByKeywords(requirement) ? keywordMatchLevel(requirement) : decision.matchLevel;
+}
+
+/* A posting often opens with "work with business users" and ends with the languages it wants spoken. The
+   paragraph starts with what the job is made of: technologies and years first, then communication and
+   studies, and in each the required before the preferred. */
+function inNarrativeOrder(input, decided) {
+  const rank = ({ category, strength }) =>
+    (category === "languagesCommunication" || category === "educationCoursework" ? 2 : 0) + (strength === "preferred" ? 1 : 0);
+  return decided.requirements
+    .map((decision, index) => ({ requirement: input.requirements[index], decision }))
+    .sort((left, right) => rank(left.requirement) - rank(right.requirement));
+}
+
+/* The report also names gaps that were not among the requirements judged here. Short names only: a longer
+   one is a sentence of the posting, and nobody knows whether he meets it. */
+function gapsNotJudged(input) {
+  const judged = new Set(input.requirements.map((requirement) => requirement.term));
+  const { gaps, unverified } = input.deterministicResult;
+  return gaps.concat(unverified).map((item) => item.term)
+    .filter((term) => !judged.has(term) && term.split(" ").length <= 3).slice(0, 6);
+}
+
+async function writeJdDecideNarrative(env, input, decided, registry, skillEvidence) {
+  const claims = new Map(registry.map((record) => [record.id, record.claim]));
+  /* what the profile proves comes with its own proof, whichever record Clef happened to cite */
+  const evidenceFor = (requirement, decision) => {
+    const refs = provenByKeywords(requirement) ? requirement.evidenceRefs.concat(decision.evidenceRefs) : decision.evidenceRefs;
+    return provenByKeywords(requirement) && skillEvidence.get(requirement.term) || claims.get(refs[0]) || "";
+  };
   const language = input.language === "ms" ? "ms" : "en";
   const context = {
-    fitBand: JD_DECIDE_BAND_LABELS.en[decided.fitBand],
-    decisions: decided.requirements.map((decision, index) => ({
-      requirement: input.requirements[index].term,
-      decision: decision.matchLevel,
-      evidence: decision.evidenceRefs.length ? registryById.get(decision.evidenceRefs[0]).claim : ""
-    }))
+    decisions: inNarrativeOrder(input, decided).map(({ requirement, decision }) => ({
+      requirement: requirement.term,
+      decision: levelForNarrative(requirement, decision),
+      evidence: evidenceFor(requirement, decision)
+    })),
+    notShown: gapsNotJudged(input)
   };
   try {
     const out = await runText(env, PERSONA_HEAD + "\n\n" + JD_DECIDE_NARRATIVE_PROMPT, [{
@@ -1252,15 +1306,16 @@ function cleanDecideNarrative(raw) {
 }
 
 function templatedDecideNarrative(language, input, decided) {
-  const terms = (levelsWanted) => decided.requirements
-    .map((decision, index) => (levelsWanted.includes(decision.matchLevel) ? input.requirements[index].term : ""))
-    .filter(Boolean);
+  const terms = (levelsWanted) => inNarrativeOrder(input, decided)
+    .filter(({ requirement, decision }) => levelsWanted.includes(levelForNarrative(requirement, decision)))
+    .map(({ requirement }) => requirement.term);
   const direct = terms(["direct-professional"]);
   const near = terms(["adjacent-professional", "transferable-professional"]);
-  const gaps = terms(["explicit-gap", "learning-bridge"]);
+  const gaps = terms(["explicit-gap", "learning-bridge"]).concat(gapsNotJudged(input));
   const list = (items) => items.slice(0, 3).join(", ");
   const total = decided.requirements.length;
-  const parts = [JD_DECIDE_BAND_LABELS[language][decided.fitBand] + "."];
+  /* no fit band here: the browser clamps the score and prints the band as the heading above */
+  const parts = [];
   if (language === "ms") {
     if (direct.length) parts.push("Bukti profesional terbitan meliputi " + direct.length + " daripada " + total + " keperluan secara langsung (" + list(direct) + ").");
     if (near.length) parts.push("Kerja profesional bersebelahan atau boleh dipindahkan meliputi " + list(near) + ".");
@@ -1269,6 +1324,9 @@ function templatedDecideNarrative(language, input, decided) {
     if (direct.length) parts.push("Published professional evidence directly covers " + direct.length + " of " + total + " requirements (" + list(direct) + ").");
     if (near.length) parts.push("Adjacent or transferable professional work covers " + list(near) + ".");
     if (gaps.length) parts.push("Worth confirming in screening: " + list(gaps) + ".");
+  }
+  if (!parts.length) {
+    parts.push(language === "ms" ? "Profil terbitan tidak menunjukkan kerja yang sepadan dengan keperluan ini." : "The published profile shows no work that matches these requirements.");
   }
   return clipText(parts.join(" "), JD_DECIDE_NARRATIVE_MAX);
 }
@@ -1293,11 +1351,11 @@ async function runClefProbe(env, cors) {
 }
 
 async function loadKB() {
-  return loadCachedText(KB_URL, "aimeer-kb-cache=v1", "text/plain");
+  return loadCachedText(KB_URL, "aimeer-kb-cache=v2", "text/plain");
 }
 
 async function loadReasoningProfile() {
-  const raw = await loadCachedJson(PROFILE_URL, "aimeer-profile-cache=v1");
+  const raw = await loadCachedJson(PROFILE_URL, "aimeer-profile-cache=v2");
   if (!raw || !Array.isArray(raw.recruiterEvidence)) return null;
   const recruiterEvidence = raw.recruiterEvidence.map(sanitizeRecruiterEvidenceRecord).filter(Boolean);
   if (!recruiterEvidence.length) return null;
@@ -1311,9 +1369,14 @@ async function loadReasoningProfile() {
     DEFAULT_PRIVACY_EXCLUSIONS.length,
     64
   ).map((item) => item.toLowerCase());
+  /* where each skill was used, for the paragraph of a jd-decide report: { "C#": "RetailAIM Plus; Abbott CRM Platform" } */
+  const skillEvidence = new Map((Array.isArray(raw.skills) ? raw.skills : [])
+    .filter((skill) => skill && typeof skill.name === "string" && Array.isArray(skill.evidence))
+    .map((skill) => [skill.name, clipText(skill.evidence.filter((entry) => typeof entry === "string").slice(0, 3).join("; "), 200)]));
   return {
     recruiterEvidence,
-    privacyExclusions: privacyExclusions.length ? privacyExclusions : DEFAULT_PRIVACY_EXCLUSIONS.slice()
+    privacyExclusions: privacyExclusions.length ? privacyExclusions : DEFAULT_PRIVACY_EXCLUSIONS.slice(),
+    skillEvidence
   };
 }
 

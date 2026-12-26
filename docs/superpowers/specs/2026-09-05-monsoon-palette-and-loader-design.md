@@ -1,6 +1,6 @@
 # Monsoon palette and the sand loader — design of record
 
-**Date:** 2026-09-05 · **Status:** implemented and live (`48f910a`)
+**Date:** 2026-09-05 · **Status:** superseded by `2026-12-26-shelf-redesign-design.md`; kept as a record
 **Mockups:** `docs/mockups/palette-proposal.html`, `docs/mockups/loader-proposal.html`
 
 ## Why

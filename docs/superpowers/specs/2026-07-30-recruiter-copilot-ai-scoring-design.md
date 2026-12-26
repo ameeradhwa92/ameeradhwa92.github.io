@@ -15,6 +15,13 @@
 > Llama 3.1 8B; the two-call split stays because it has not been re-tested against it. The
 > on-device WebLLM tier named below was retired in 2026-10.
 
+> **2026-12-26.** The matcher is a section of the page and its report was rebuilt: proof per requirement,
+> each requirement in one list, no provisional score, and what the profile proves keeps the level of its proof
+> whatever the AI says (`contradictsProof` / `provenByKeywords`). See `2026-12-26-shelf-redesign-design.md`. The text model is
+> `@cf/openai/gpt-oss-120b`. The scoring itself (clamp band, fit bands, two calls) is unchanged. Two things around it did
+> change: a requirement the profile proves counts as at least medium in the headline's confidence, and the paragraph of a
+> `jd-decide` report is written from an ordered brief with project names and every gap the browser knows of.
+
 ## Goal
 
 Reposition AIMeer's JD matcher as a recruiter copilot. The AI model — not the

@@ -21,6 +21,8 @@ within weeks, so it now carries only the rules that must never be skipped.
   ```
 
 - Bump the `?v=` tag in `index.html` (and nowhere else) on any CSS/JS change.
+- The project list in `index.html` is the source of every word on the shelf. Don't type a project's
+  words anywhere else in the page's code.
 - A changed fact changes in four places: `index.html` + `assets/js/i18n.js`,
   `assets/data/aimeer-kb.txt`, `docs/resume-source/resume.html` (re-render the PDF), and
   the registry in `docs/superpowers/specs/2026-07-24-portfolio-site-design.md`. Grep the
@@ -31,6 +33,7 @@ within weeks, so it now carries only the rules that must never be skipped.
   every change, say the paste is manual when handing it back, and confirm the live
   revision with `POST {"mode":"version"}` before trusting any live behaviour.
 - The JD validators in `assets/js/jd-reasoning.js` and the Worker must change together.
-- Amber is for Retired/EOL badges only; iris `--accent` is the interface, coral `--thread`
-  is the journey line and nothing else.
+- Never add a logo, an emblem or a screenshot showing one without reading "Logos" in
+  `docs/superpowers/specs/2026-12-26-shelf-redesign-design.md`.
+- Blue `--mark` is for what the detector found, selection and focus, and nothing else.
 - Pushing to `main` is the deploy.

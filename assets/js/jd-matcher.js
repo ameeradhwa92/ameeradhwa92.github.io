@@ -44,240 +44,79 @@
     "salary expectations"
   ];
 
+  /* These count only when the posting writes them in capitals: "REST", not "the rest of the team". */
   var AMBIGUOUS_SHORT_ALIASES = {
     ts: true,
     ef: true,
-    arm: true
+    arm: true,
+    rest: true,
+    eks: true,
+    aks: true
   };
 
-  var UMBRELLA_ALIASES = [
+  /* Everyday words that are also the name of a technology: "react quickly", SWIFT payments, SOAP notes. Each
+     pattern reads the text on one side of the word, in lower case. */
+  var HOMONYMS = {
+    react: { after: /^ (?:to|quickly|well|fast|calmly|swiftly|promptly|appropriately|under)\b/ },
+    swift: { line: /\biso 20022\b|\bmt\/mx\b/, before: /\b(?:payments?|messaging|banking|via|through) (?:and |or )?$/,
+      after: /^ (?:and (?:accurate|efficient)|response|resolution|turnaround|action|messag\w*|payments?|network|gpi|codes?|mt|mx)\b/ },
+    soap: { after: /^ notes?\b/ },
+    arm: { line: /\bcortex\b/, after: /^[ -](?:processors?|based|architecture|microcontrollers?|cpus?)\b/ },
+    testing: { before: /\b(?:drug|soil|blood|lab|laboratory|materials?|water|urine|medical|concrete|food) $/ },
+    bootstrap: { after: /^ (?:an?|the|our|your|new)\b/ },
+    express: { after: /^ (?:your|yourself|their|themselves|his|her|ideas|interest|opinions|views|thoughts|in)\b/ },
+    helm: { before: /\bat the $/ },
+    rust: { after: /^ (?:prevention|removal|proof\w*)\b/ }
+  };
+  /* "no React experience needed", "not VB.NET": named, and not asked for */
+  var NEGATED_BEFORE = /(?:\b(?:no|without|tanpa|bukan|don t need|do not need|tidak perlu)(?: (?!only\b|less\b|later\b|limited\b|doubt\b)[a-z]+){0,2}|\bnot|\bother than) $/;
+
+  /* the most a requirement may cite; jd-reasoning.js and the Worker hold the same number */
+  var MAX_EVIDENCE_REFS = 4;
+
+  /* a line that says it is optional is optional, even under a "Requirements" heading */
+  var OPTIONAL_WORDS = "(?:an? (?:big |huge |strong |added |additional |definite |great )?(?:plus|bonus|advantage)|" +
+    "(?:added|additional) (?:plus|bonus|advantage)|advantageous|(?:nice|good) to have|prefer(?:red|able)|desirable|optional|" +
+    "not (?:required|mandatory|compulsory|essential|necessary)|(?:satu )?kelebihan(?: tambahan)?|diutamakan|digalakkan|tidak wajib)";
+  var OPTIONAL_LINE_PATTERN = new RegExp("\\b" + OPTIONAL_WORDS + "\\b", "i");
+  /* "Kubernetes, nice to have": what follows the comma says how much it matters, not what is needed */
+  var ONLY_OPTIONAL_PATTERN = new RegExp("^(?:(?:is|are|would|will|be|but|and|also|highly|strongly|considered|as|adalah|akan|menjadi|merupakan)\\s+)*" +
+    OPTIONAL_WORDS + "[\\s.!)]*$", "i");
+
+  /* "Azure" alone asks for any of the Azure services that the profile lists by name */
+  var SKILL_FAMILIES = [
     {
       canonical: "Azure",
       aliases: ["azure", "microsoft azure"],
       category: "architectureDeliveryCloud",
       skillNames: ["Azure SQL", "Azure DevOps", "Azure App Service", "Bicep"]
-    },
-    {
-      canonical: "Communication",
-      aliases: ["communication", "stakeholder communication", "written communication", "verbal communication"],
-      category: "languagesCommunication",
-      evidenceType: "user-provided",
-      evidence: ["Language ability is represented as Bahasa Malaysia native and English professional."]
-    },
-    {
-      canonical: "English",
-      aliases: ["english"],
-      category: "languagesCommunication",
-      evidenceType: "user-provided",
-      evidence: ["Language ability is represented as Bahasa Malaysia native and English professional."]
-    },
-    {
-      canonical: "Bahasa Malaysia",
-      aliases: ["bahasa malaysia", "bahasa melayu", "malay"],
-      category: "languagesCommunication",
-      evidenceType: "user-provided",
-      evidence: ["Language ability is represented as Bahasa Malaysia native and English professional."]
-    },
-    {
-      canonical: "Agile",
-      aliases: ["agile", "agile methodologies", "agile environment", "scrum", "iterative delivery"],
-      category: "professionalExperience",
-      evidenceType: "user-provided",
-      evidence: ["Ameer reports that the current company practices Agile methodology."]
-    },
-    {
-      canonical: "AI-assisted development",
-      aliases: ["ai-assisted coding", "genai-assisted coding", "genai-assisted development", "ai tools", "claude code", "codex", "github copilot", "cursor", "gemini cli"],
-      category: "coreTechnologies",
-      evidenceType: "user-provided",
-      evidence: ["Ameer reports using Claude Code and Codex extensively for portfolio and application development."]
-    },
-    {
-      canonical: "Enterprise web application development",
-      aliases: ["enterprise web application development", "enterprise web applications", "web application development", "software application development"],
-      category: "professionalExperience",
-      evidenceType: "professional",
-      evidence: ["Published career history documents 12+ years delivering enterprise web and mobile systems."]
-    },
-    {
-      canonical: "Requirements analysis",
-      aliases: ["business requirements", "requirements analysis", "analyse business requirements", "analyze business requirements"],
-      category: "professionalExperience",
-      evidenceType: "professional",
-      evidence: ["Published project history documents delivery of business and government systems across multiple domains."]
-    },
-    {
-      canonical: "SQL databases",
-      aliases: ["sql databases", "sql database", "sql queries", "relational databases"],
-      category: "coreTechnologies",
-      evidenceType: "professional",
-      evidence: ["Published skills and projects document MS SQL Server, Azure SQL, MySQL and SQLite delivery."]
-    },
-    {
-      canonical: "Application quality",
-      aliases: ["testing", "code reviews", "code review", "performance optimisation", "performance optimization", "secure coding", "secure coding practices", "troubleshooting"],
-      category: "professionalExperience",
-      evidenceType: "professional",
-      evidence: ["Published resume documents testing, code review, incident response, secure delivery and continuous improvement work."]
-    },
-    {
-      canonical: "Production delivery",
-      aliases: ["ci/cd", "cicd", "application deployments", "deployments", "production support", "system enhancements", "technical documentation", "user guides", "system specifications"],
-      category: "architectureDeliveryCloud",
-      evidenceType: "professional",
-      evidence: ["Published project history documents Azure DevOps pipelines, production deployments, system enhancements and delivery documentation."]
-    },
-    {
-      canonical: "Stakeholder collaboration",
-      aliases: ["collaborate with business users", "business users", "vendors", "product owners", "cross-functional teams", "stakeholder collaboration", "stakeholder communication"],
-      category: "languagesCommunication",
-      evidenceType: "professional",
-      evidence: ["Published career history documents delivery with government agencies, FMCG brands and cross-functional project stakeholders."]
     }
   ];
 
-  var RECRUITER_EVIDENCE_HINTS = [
-    {
-      id: "professional.production-delivery",
-      terms: [
-        "azure devops",
-        "ci/cd",
-        "cicd",
-        "production delivery",
-        "application deployments",
-        "deployments",
-        "production support",
-        "system enhancements",
-        "technical documentation",
-        "user guides",
-        "system specifications",
-        "delivery documentation"
-      ]
-    },
-    {
-      id: "professional.azure-delivery",
-      terms: [
-        "azure",
-        "azure devops",
-        "azure app service",
-        "bicep",
-        "arm",
-        "arm/bicep iac",
-        "git",
-        "cloud delivery",
-        "infrastructure as code",
-        "production delivery"
-      ]
-    },
-    {
-      id: "professional.web-api-architecture",
-      terms: [
-        "asp.net core",
-        "asp.net",
-        ".net",
-        "dotnet",
-        "react",
-        "typescript",
-        "fastapi",
-        "rest/soap apis",
-        "api integration",
-        "web application architecture",
-        "clean architecture",
-        "enterprise web application development",
-        "enterprise web applications",
-        "web application development"
-      ]
-    },
-    {
-      id: "professional.mobile-delivery",
-      terms: [
-        "android",
-        "android sdk",
-        "ios",
-        "flutter",
-        "dart",
-        "kotlin",
-        "java",
-        "mobile delivery",
-        "cross-platform development"
-      ]
-    },
-    {
-      id: "professional.application-quality",
-      terms: [
-        "application quality",
-        "testing",
-        "code review",
-        "code reviews",
-        "incident response",
-        "secure delivery",
-        "continuous improvement",
-        "troubleshooting",
-        "performance optimisation",
-        "performance optimization",
-        "secure coding"
-      ]
-    },
-    {
-      id: "professional.database-design",
-      terms: [
-        "sql databases",
-        "sql database",
-        "sql queries",
-        "relational databases",
-        "database design",
-        "ms sql server",
-        "azure sql",
-        "mysql",
-        "sqlite"
-      ]
-    },
-    {
-      id: "professional.stakeholder-collaboration",
-      terms: [
-        "stakeholder collaboration",
-        "stakeholder communication",
-        "business requirements",
-        "requirements analysis",
-        "analyse business requirements",
-        "analyze business requirements",
-        "business users",
-        "vendors",
-        "product owners",
-        "cross-functional teams"
-      ]
-    },
-    {
-      id: "academic.intelligent-systems",
-      terms: [
-        "artificial intelligence",
-        "knowledge-based systems",
-        "intelligent systems",
-        "tesseract ocr",
-        "tesseract",
-        "ocr"
-      ]
-    },
-    {
-      id: "user.agile-context",
-      terms: [
-        "agile",
-        "agile methodologies",
-        "agile environment",
-        "scrum",
-        "iterative delivery",
-        "ai-assisted development",
-        "ai-assisted coding",
-        "genai-assisted coding",
-        "genai-assisted development",
-        "ai tools",
-        "claude code",
-        "codex",
-        "github copilot",
-        "cursor",
-        "gemini cli"
-      ]
-    }
+  /* Technologies postings often name and the published profile does not. The report used to leave
+     them out unless the posting listed them as bare bullets, so a job asking for "Kubernetes and
+     Kafka" scored as if it had not. Naming one here only makes it visible as a requirement: it has no
+     evidence, so it is reported as not in the profile. A skill added to aimeer-profile.json wins over
+     the entry here. One string per technology: its name, then its other spellings. */
+  var OTHER_TECHNOLOGIES = [
+    "Kubernetes|k8s|aks|eks|azure kubernetes service", "Docker", "Terraform", "Ansible", "Jenkins", "GitLab|gitlab ci", "Helm",
+    "AWS|amazon web services", "Google Cloud|gcp|google cloud platform",
+    "Azure Functions", "Azure Service Bus", "Azure Data Factory", "Cosmos DB|azure cosmos db", "Logic Apps|azure logic apps",
+    "SSRS|sql server reporting services", "SSIS|sql server integration services", "SSAS|sql server analysis services",
+    "Kafka|apache kafka", "RabbitMQ", "Redis", "MongoDB|mongo", "Elasticsearch|elastic search", "Cassandra",
+    "DynamoDB", "Oracle Database|oracle|oracle db|pl/sql", "MariaDB", "Snowflake", "Databricks",
+    "Apache Spark|pyspark", "Hadoop", "Airflow|apache airflow", "Power BI|powerbi", "Tableau",
+    "Angular|angularjs|angular.js", "Vue|vue.js|vuejs", "Next.js|nextjs", "Nuxt|nuxt.js", "Node.js|nodejs|node js",
+    "NestJS|nest.js", "Express|express.js|expressjs", "GraphQL", "gRPC", "Microservices|micro-services|micro services",
+    "Spring Boot|spring framework|spring mvc", "Django", "Flask", "Golang|go lang|go", "C++", "Scala", "Perl",
+    "COBOL", "Elixir", "MATLAB", "Blazor", "SignalR", "WCF|windows communication foundation", "WPF", "WinForms|windows forms", ".NET MAUI|maui", "Xamarin",
+    "React Native", "SwiftUI", "Jetpack Compose", "Objective-C|objective c", "WordPress", "Drupal", "Magento", "Shopify",
+    "SharePoint", "Dynamics 365|dynamics crm|business central", "Power Platform|power apps|powerapps|power automate",
+    "ServiceNow", "MuleSoft", "ABAP|sap abap", "Selenium", "Cypress", "TensorFlow", "PyTorch", "scikit-learn", "LangChain",
+    "Blockchain|solidity", "Telerik", "Material UI|mui|material-ui", "Redux|redux toolkit", "Linux|ubuntu|red hat",
+    "RPA|uipath|robotic process automation", "Bash|shell scripting|shell scripts", "Fastlane", "Codemagic", "dbt",
+    "Prometheus", "Grafana", "Splunk", "Datadog", "Jest", "Appium", "JMeter", "Postman", "SonarQube", "CloudFormation",
+    "Nginx", "Hibernate", "IBM Integration Bus", "IBM MQ", "TIBCO", "Keycloak", "Jira", "BigQuery", "Informatica", "Talend"
   ];
 
   function roundScore(value) {
@@ -298,12 +137,13 @@
       .trim();
   }
 
-  function toTitleCase(value) {
-    return String(value || "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .map(function (part) { return part.charAt(0).toUpperCase() + part.slice(1); })
-      .join(" ");
+  /* a line of the posting as the report prints it: its own words, with a capital and without the full stop */
+  function asTerm(text) {
+    var words = text.replace(/[\s.;,*]+$/, "")
+      /* the posting's own bullet or number: "✅ ", "➢ ", "7) ", "O " */
+      .replace(/^(?:[^\p{L}\p{N}("'.+#]+|\d{1,2}[.)]\s+|[oO]\s+(?=[A-Z]))+/u, "");
+    if (words.indexOf("(") === -1) words = words.replace(/\)+$/, "");
+    return /^[a-z]+(?![A-Za-z])/.test(words) ? words.charAt(0).toUpperCase() + words.slice(1) : words;
   }
 
   function toKebabCase(value) {
@@ -394,46 +234,21 @@
     };
   }
 
-  function addUniqueValue(list, value) {
-    if (!value || list.indexOf(value) !== -1) return;
-    list.push(value);
-  }
-
-  function mergeUniqueValues(target, values) {
-    for (var index = 0; index < values.length; index += 1) addUniqueValue(target, values[index]);
-  }
-
-  function recruiterEvidenceSupportsTerm(record, term, includeScope) {
-    if (!record || !term) return false;
-    var fields = []
-      .concat(record.technologies || [])
-      .concat(record.capabilities || []);
-    if (includeScope) fields = fields.concat(record.scope || []);
-    var normalizedTerm = normalizeKey(term);
-    return fields.some(function (value) { return normalizeKey(value) === normalizedTerm; });
-  }
-
-  function resolveRecruiterEvidenceRefsForValues(values, recruiterEvidenceById) {
-    var refs = [];
-    var normalized = values
-      .map(function (value) { return normalizeKey(value); })
-      .filter(Boolean);
-    var canonical = normalized[0];
-    for (var hintIndex = 0; hintIndex < RECRUITER_EVIDENCE_HINTS.length; hintIndex += 1) {
-      var hint = RECRUITER_EVIDENCE_HINTS[hintIndex];
-      var record = recruiterEvidenceById[hint.id];
-      if (!record) continue;
-      var canonicalSupported = recruiterEvidenceSupportsTerm(record, canonical, true);
-      for (var termIndex = 0; termIndex < hint.terms.length; termIndex += 1) {
-        var hintTerm = hint.terms[termIndex];
-        if (normalized.indexOf(normalizeKey(hintTerm)) !== -1 &&
-            (canonicalSupported || recruiterEvidenceSupportsTerm(record, hintTerm, false))) {
-          addUniqueValue(refs, hint.id);
-          break;
-        }
-      }
+  /* The records that name this skill as a technology or capability. `names` starts with the skill's own
+     name; its other spellings are tried only when no record uses that name, so "ASP.NET Core" does not
+     cite older ASP.NET work while a record says "ASP.NET Core". `scope` is deliberately not read: it
+     says where the work was, not what it proves. */
+  function resolveRecruiterEvidenceRefs(names, recruiterEvidence) {
+    function naming(wanted) {
+      return recruiterEvidence.filter(function (record) {
+        return record && record.id && [].concat(record.technologies || [], record.capabilities || []).some(function (value) {
+          return wanted.indexOf(normalizeKey(value)) !== -1;
+        });
+      }).map(function (record) { return record.id; }).slice(0, MAX_EVIDENCE_REFS);
     }
-    return refs;
+    var keys = names.map(normalizeKey);
+    var own = naming(keys.slice(0, 1));
+    return own.length ? own : naming(keys.slice(1));
   }
 
   function assignRequirementIds(requirements) {
@@ -443,7 +258,8 @@
       var baseId = [
         "req",
         toKebabCase(requirement.category),
-        toKebabCase(requirement.term)
+        /* a line in Chinese or Tamil leaves nothing, and the Worker takes no id over 96 characters */
+        toKebabCase(requirement.term).slice(0, 60).replace(/-+$/, "") || "line"
       ].join("-");
       var nextId = baseId;
       var suffix = 2;
@@ -467,8 +283,12 @@
       category: classification.category || requirement.category,
       yearsRequired: requirement.yearsRequired,
       specificHandsOn: !!requirement.specificHandsOn,
+      /* `named` is false for a free-text line; `said` is the posting's own word where it differs */
+      named: !!requirement.aliasEntry || requirement.yearsRequired !== null,
+      said: requirement.said || "",
       classification: classification.classification,
       evidenceType: classification.evidenceType,
+      evidence: Array.isArray(classification.evidence) ? classification.evidence.slice() : [],
       evidenceRefs: Array.isArray(classification.evidenceRefs) ? classification.evidenceRefs.slice() : []
     };
   }
@@ -481,7 +301,7 @@
     if (/\b(android|ios|flutter|kotlin|java|swift|ionic|mobile|ocr|tesseract)\b/.test(key)) return "mobile";
     if (/\b(rest|soap|salesforce|sap|autocount|payment|whatsapp|push notification|integration)\b/.test(key)) return "domainIntegrations";
     if (/\b(english|bahasa|malay|communication|stakeholder)\b/.test(key)) return "languagesCommunication";
-    if (/\b(degree|diploma|bachelor|coursework|subject|cgpa|algorithm|computer science|software engineering|information technology)\b/.test(key)) return "educationCoursework";
+    if (/\b(degree|diploma|bachelor|coursework|subject|cgpa|algorithm|computer science|software engineering|information technology|ijazah|sarjana|sains komputer|kejuruteraan perisian|teknologi maklumat)\b/.test(key)) return "educationCoursework";
     return "coreTechnologies";
   }
 
@@ -508,7 +328,6 @@
     var aliasMap = Object.create(null);
     var skillMap = Object.create(null);
     var recruiterEvidence = Array.isArray(profile && profile.recruiterEvidence) ? profile.recruiterEvidence : [];
-    var recruiterEvidenceById = Object.create(null);
     var professionalEvidence = [];
     var academicEvidence = [];
     var userProvidedEvidence = [];
@@ -530,18 +349,13 @@
       for (var aliasIndex = 0; aliasIndex < aliases.length; aliasIndex += 1) {
         registerAlias(aliases[aliasIndex], entry);
       }
-      mergeUniqueValues(entry.evidenceRefs, resolveRecruiterEvidenceRefsForValues(
-        [entry.canonical].concat(aliases || []),
-        recruiterEvidenceById
-      ));
+      entry.evidenceRefs = resolveRecruiterEvidenceRefs([entry.canonical].concat(aliases || []), recruiterEvidence);
     }
 
-    for (var recruiterEvidenceIndex = 0; recruiterEvidenceIndex < recruiterEvidence.length; recruiterEvidenceIndex += 1) {
-      var recruiterEvidenceRecord = recruiterEvidence[recruiterEvidenceIndex];
-      if (recruiterEvidenceRecord && recruiterEvidenceRecord.id) {
-        recruiterEvidenceById[recruiterEvidenceRecord.id] = recruiterEvidenceRecord;
-      }
-    }
+    OTHER_TECHNOLOGIES.forEach(function (line) {
+      var names = line.split("|");
+      registerSkill(createSkillEntry(names[0]), names.slice(1));
+    });
 
     var skills = Array.isArray(profile && profile.skills) ? profile.skills : [];
     for (var skillIndex = 0; skillIndex < skills.length; skillIndex += 1) {
@@ -559,26 +373,14 @@
       registerSkill(entry, skill.aliases || []);
     }
 
-    for (var umbrellaIndex = 0; umbrellaIndex < UMBRELLA_ALIASES.length; umbrellaIndex += 1) {
-      var umbrella = UMBRELLA_ALIASES[umbrellaIndex];
-      var umbrellaEntry = createSkillEntry(umbrella.canonical, umbrella.category);
-      if (umbrella.skillNames && umbrella.skillNames.length) {
-        for (var skillNameIndex = 0; skillNameIndex < umbrella.skillNames.length; skillNameIndex += 1) {
-          var linked = skillMap[umbrella.skillNames[skillNameIndex]];
-          if (!linked) continue;
-          addEvidenceFlags(umbrellaEntry, linked.evidenceType || "professional", linked.evidence);
-          if (linked.hasProfessional) umbrellaEntry.hasProfessional = true;
-          if (linked.hasAcademic) umbrellaEntry.hasAcademic = true;
-          if (linked.hasUserProvided) umbrellaEntry.hasUserProvided = true;
-          if (!umbrellaEntry.evidenceType) umbrellaEntry.evidenceType = linked.evidenceType;
-          if (umbrellaEntry.evidenceType !== "professional" && linked.hasProfessional) umbrellaEntry.evidenceType = "professional";
-        }
-      }
-      if (umbrella.evidence && umbrella.evidence.length) {
-        addEvidenceFlags(umbrellaEntry, umbrella.evidenceType || "user-provided", umbrella.evidence);
-      }
-      registerSkill(umbrellaEntry, umbrella.aliases || []);
-    }
+    SKILL_FAMILIES.forEach(function (family) {
+      var familyEntry = createSkillEntry(family.canonical, family.category);
+      family.skillNames.forEach(function (name) {
+        var member = skillMap[name];
+        if (member) addEvidenceFlags(familyEntry, member.evidenceType || "professional", member.evidence);
+      });
+      registerSkill(familyEntry, family.aliases);
+    });
 
     var evidenceGroups = Array.isArray(profile && profile.evidence) ? profile.evidence : [];
     for (var groupIndex = 0; groupIndex < evidenceGroups.length; groupIndex += 1) {
@@ -593,6 +395,15 @@
 
     var education = Array.isArray(profile && profile.education) ? profile.education : [];
     var educationTerms = Object.create(null);
+    function registerStudies(item) {
+      var studied = Array.isArray(item.subjects) ? item.subjects.slice() : [];
+      (Array.isArray(item.projects) ? item.projects : []).forEach(function (project) {
+        if (Array.isArray(project.stack)) studied = studied.concat(project.stack);
+      });
+      studied.forEach(function (name) {
+        educationTerms[normalizeKey(name)] = { name: name, evidence: "Part of the " + item.qualification };
+      });
+    }
     var hasRelevantDegree = false;
     var highestQualificationLevel = 0;
     var highestQualificationLabel = "undisclosed qualification";
@@ -610,24 +421,13 @@
         canonical: item.qualification,
         category: "educationCoursework",
         evidenceType: "academic",
-        evidence: [item.qualification + " - " + item.institution],
+        evidence: [item.qualification + ", " + item.institution],
+        isQualification: true,
         hasProfessional: false,
         hasAcademic: true,
         hasUserProvided: false
       });
-      var subjects = Array.isArray(item.subjects) ? item.subjects : [];
-      for (var subjectIndex = 0; subjectIndex < subjects.length; subjectIndex += 1) {
-        educationTerms[normalizeKey(subjects[subjectIndex])] = subjects[subjectIndex];
-      }
-      var projects = Array.isArray(item.projects) ? item.projects : [];
-      for (var projectIndex = 0; projectIndex < projects.length; projectIndex += 1) {
-        var project = projects[projectIndex];
-        if (Array.isArray(project.stack)) {
-          for (var stackIndex = 0; stackIndex < project.stack.length; stackIndex += 1) {
-            educationTerms[normalizeKey(project.stack[stackIndex])] = project.stack[stackIndex];
-          }
-        }
-      }
+      registerStudies(item);
     }
 
     var verifiedTenure = profile && profile.verifiedTenure && typeof profile.verifiedTenure === "object"
@@ -659,25 +459,61 @@
       academicEvidence: academicEvidence,
       userProvidedEvidence: userProvidedEvidence,
       documentedYears: documentedYears,
-      tenureEvidence: tenureEvidence
+      tenureEvidence: tenureEvidence,
+      tenureRefs: resolveRecruiterEvidenceRefs(["years of professional experience"], recruiterEvidence)
     };
   }
 
+  /* the levels of study a text names: 1 diploma, 2 degree, 3 master's, 4 doctorate */
+  function qualificationLevels(text) {
+    /* the "degree" in "Master's degree" is not a second one */
+    var key = normalizeKey(text)
+      .replace(/\b(master(?: s|s)?|doctoral|doctorate) degree\b/g, "$1")
+      .replace(/\bijazah (sarjana(?! muda)|doktor)\b/g, "$1");
+    return [/\bdiploma\b/, /\b(?:bachelors?|degree|hons|ijazah|sarjana muda)\b/, /\b(?:masters?|msc|mba|sarjana(?! muda))\b/, /\b(?:phd|doctorate|doctoral|doktor falsafah)\b/]
+      .map(function (pattern, position) { return pattern.test(key) ? position + 1 : 0; })
+      .filter(Boolean);
+  }
+
   function inferQualificationLevel(text) {
-    var key = normalizeKey(text);
-    if (/\b(phd|doctorate)\b/.test(key)) return 4;
-    if (/\b(master|masters|msc|mba)\b/.test(key)) return 3;
-    if (/\b(bachelor|degree|hons)\b/.test(key)) return 2;
-    if (/\b(diploma)\b/.test(key)) return 1;
-    return 0;
+    return Math.max.apply(null, qualificationLevels(text).concat(0));
+  }
+
+  var STUDY_FIELD_PATTERN = /\b(?:computer science|computing|information (?:technology|systems?)|software|engineering|mathematics|data science|artificial intelligence|cyber ?security|multimedia|equivalent|(?:related|relevant) (?:field|discipline|qualification|study|studies)s?|sains komputer|teknologi maklumat|kejuruteraan|setara|berkaitan)\b/i;
+  var LONGEST_QUALIFICATION = 100;
+
+  /* "Degree in Accounting": the level is his, the field is not */
+  function asksForAnotherField(text) {
+    var field = normalizeKey(text).match(/\b(?:diploma|degree|bachelors?|masters?|muda)\s+(?:in|of|dalam)\s+(.+)$/);
+    /* "or a related field" is related to the field it follows */
+    var named = field ? field[1].replace(/(?:^|\s)(?:(?:or|and|atau|dan)\s+)?(?:an?\s+|any\s+|other\s+|yang\s+|its\s+)*(?:related|relevant|equivalent|similar|setara|berkaitan)\b.*$/, "") : "";
+    return !!named && !/\b(?:comput(?:er|ing)|information|software|data|artificial|it|ict|cs|^engineering|^science|stem|technical|technology|quantitative|any|sains komputer|teknologi)\b/.test(named);
+  }
+
+  /* "Degree in Computer Science, Information Technology or equivalent" is one requirement: the commas list what
+     would do. A very long list keeps its first part. */
+  function joinQualifications(parts) {
+    return parts.reduce(function (joined, part) {
+      var last = joined.length - 1;
+      if (last < 0 || !inferQualificationLevel(joined[last]) || !(inferQualificationLevel(part) || STUDY_FIELD_PATTERN.test(part))) return joined.concat(part);
+      var whole = joined[last] + ", " + part;
+      if (whole.length <= LONGEST_QUALIFICATION) joined[last] = whole;
+      return joined;
+    }, []);
   }
 
   function splitLine(line) {
     return String(line || "")
       .replace(/^\s*[-*•]\s*/g, "")
-      .split(/[;,]\s*/g)
-      .map(function (part) { return part.trim(); })
+      .split(/[;,](?!\d{3}\b)\s*/g)            /* "RM4,500" is one number */
+      .map(function (part) { return dropOddBrackets(part.trim()); })
       .filter(Boolean);
+  }
+
+  /* "AWS (S3, Glue, Lambda)" splits into "AWS (S3", "Glue" and "Lambda)" */
+  function dropOddBrackets(part) {
+    if (part.indexOf("(") === -1) return part.replace(/\)+$/, "");
+    return part.indexOf(")") === -1 ? part.replace("(", "") : part;
   }
 
   function isAdministrativeSection(heading) {
@@ -726,8 +562,50 @@
   }
 
   function isAdministrativeLine(text) {
+    var key = normalizeKey(String(text || "").replace(/^\s*[-*\u2022]\s*/, ""));
+    return /^(employer questions|application questions|work location|location|salary|gaji|rm ?\d|myr ?\d|expected monthly basic salary|right to work|which of the following)/.test(key) ||
+      (key.split(" ").length <= 12 && /\b(?:years?|months?|tahun|bulan) (?:contract|kontrak)\b/.test(key));
+  }
+
+  /* how to reach the employer: what stands on such a line names no requirement, apart from a skill */
+  function isContactLine(text) {
+    return /\S@\w/.test(text) || /(?:^|[^\d])(?:\+?6?0)1\d[- ]?\d{3,4}[- ]?\d{4}(?!\d)/.test(text);
+  }
+
+  /* What the employer offers. "Medical leave" is an offer; "medical device software" and "leave management
+     systems" are requirements. */
+  function isOffer(text) {
     var key = normalizeKey(text);
-    return /^(employer questions|application questions|work location|location|salary|expected monthly basic salary|right to work|which of the following)/.test(key);
+    return /\b(?:\d+ days?|annual|medical|maternity|paternity|paid|unpaid|sick|emergency) leave\b/.test(key) ||
+      /\bmedical (?:coverage|insurance|benefits?|cards?|claims?|allowance)\b/.test(key) ||
+      /\b(?:attractive|competitive|flexible|employee|staff|company|other|fringe) benefits\b/.test(key) || /^benefits$/.test(key);
+  }
+
+  /* one clause of the line: the part a comma, semicolon or full stop closes, around the wanted words */
+  function clauseWith(line, words, pattern) {
+    var wanted = String(words || "").toLowerCase();
+    return String(line || "").replace(/\b(e\.g|i\.e|etc)\./gi, "$1").split(pattern).find(function (clause) {
+      return clause.toLowerCase().indexOf(wanted) !== -1;
+    }) || String(line || "");
+  }
+
+  /* "C# required, Kubernetes preferred": what makes one thing optional says nothing about the rest. A line that
+     only says "a plus" at its end means everything in it. */
+  function strengthIn(line, words, sectionStrength) {
+    var sentence = clauseWith(line, words, /;\s*|\.\s+/);
+    if (!OPTIONAL_LINE_PATTERN.test(sentence)) return sectionStrength;
+    if (/\b(?:must[- ]have|must|wajib)\b|(^|[^t] |[^o]t )\brequired\b/i.test(sentence.replace(/\bnot required\b/gi, ""))) {
+      return OPTIONAL_LINE_PATTERN.test(clauseWith(sentence, words, /,(?!\d{3}\b)\s*/)) ? "preferred" : sectionStrength;
+    }
+    return "preferred";
+  }
+
+  function isLongRequirement(line) {
+    var text = String(line || "").replace(/^\s*[-*\u2022]\s*/, ""), words = text.split(/\s+/).length;
+    return words > PROSE_MAX_WORDS && words <= 45 && !/:$/.test(text) && !PROSE_LEAD_PATTERN.test(text) && !/\b(?:we|our|us|kami)\b/i.test(text);
+  }
+  function shorten(line) {
+    return String(line).replace(/^\s*[-*\u2022]\s*/, "").split(/\s+/).slice(0, 12).join(" ").replace(/[\s,;:.(]+$/, "") + "\u2026";
   }
 
   function hasAliasBoundaries(normalizedText, aliasKey, startIndex) {
@@ -743,6 +621,18 @@
     return pattern.test(String(source || ""));
   }
 
+  /* whether the words at this place stand for the technology, and the posting asks for it */
+  function isMeant(source, normalized, key, at) {
+    if (AMBIGUOUS_SHORT_ALIASES[key] && !hasUppercaseShortAlias(source, key)) return false;
+    if (key === "go" && !/(?:^|[,/(]|\b(?:in|with|and|or|of|using|like|dan|atau|dalam))\s*Go\s*(?:$|[,/).;]|and\b|or\b|dan\b|atau\b|developer|programming|\()/.test(String(source || "").trim())) return false;
+    var before = normalized.slice(0, at), after = normalized.slice(at + key.length);
+    if (NEGATED_BEFORE.test(before)) return false;
+    var homonym = HOMONYMS[key];
+    if (!homonym) return true;
+    return !(homonym.line && homonym.line.test(normalized)) && !(homonym.before && homonym.before.test(before)) &&
+      !(homonym.after && homonym.after.test(after));
+  }
+
   function aliasMatches(source, alias) {
     var normalized = normalizeKey(source);
     var key = normalizeKey(alias);
@@ -754,14 +644,14 @@
       var foundAt = normalized.indexOf(key, fromIndex);
       if (foundAt === -1) return false;
       if (hasAliasBoundaries(normalized, key, foundAt)) {
-        if (!AMBIGUOUS_SHORT_ALIASES[key] || hasUppercaseShortAlias(source, key)) return true;
+        if (isMeant(source, normalized, key, foundAt)) return true;
       }
       fromIndex = foundAt + 1;
     }
     return false;
   }
 
-  function collectAliasOccurrences(source, index) {
+  function collectAliasOccurrences(source, index, anyMeaning) {
     var normalized = normalizeKey(source);
     if (!normalized) return [];
 
@@ -774,7 +664,7 @@
         var foundAt = normalized.indexOf(key, fromIndex);
         if (foundAt === -1) break;
         if (hasAliasBoundaries(normalized, key, foundAt)) {
-          if (!AMBIGUOUS_SHORT_ALIASES[key] || hasUppercaseShortAlias(source, key)) {
+          if (anyMeaning || isMeant(source, normalized, key, foundAt)) {
             occurrences.push({
               entry: index.aliasMap[key],
               aliasKey: key,
@@ -866,7 +756,7 @@
         var foundAt = normalized.indexOf(key, fromIndex);
         if (foundAt === -1) break;
         if (hasAliasBoundaries(normalized, key, foundAt)) {
-          if (!AMBIGUOUS_SHORT_ALIASES[key] || hasUppercaseShortAlias(source, key)) {
+          if (isMeant(source, normalized, key, foundAt)) {
             var candidate = {
               aliasKey: key,
               start: foundAt,
@@ -886,34 +776,117 @@
     return best;
   }
 
+  /* people, not skills: what the posting asks for is the work with them */
+  var PEOPLE = /^(?:business users|vendors|product owners|cross-functional teams)$/i;
+
+  /* the posting's own word for a skill, where it says more than the skill's name: "CI/CD" for
+     "Production delivery". Empty where one contains the other, such as ".NET" and "ASP.NET Core". */
+  function postingWord(source, match, canonical) {
+    if (!match) return "";
+    var name = normalizeKey(canonical);
+    if (name.indexOf(match.aliasKey) !== -1 || match.aliasKey.indexOf(name) !== -1) return "";
+    var at = String(source || "").toLowerCase().indexOf(match.aliasKey);
+    if (at === -1) return "";
+    var word = String(source).slice(at, at + match.aliasKey.length);
+    if (PEOPLE.test(word)) return "Work with " + word.toLowerCase();
+    /* a phrase gets a capital in the report's lists; "k8s" and "html" stay as they were typed */
+    return /^[a-z]{4,}[a-z -]*$/.test(word) && word.length > 5 ? asTerm(word) : word;
+  }
+
   function createAliasRequirement(entry, source, strength, heading, aliasMatch) {
+    aliasMatch = aliasMatch || findBestAliasOccurrence(source, entry, entry.canonical);
     return {
       term: entry.canonical,
+      said: postingWord(source, aliasMatch, entry.canonical),
       original: String(source || "").replace(/\s+/g, " ").trim(),
       strength: strength || "neutral",
       heading: heading || null,
       category: entry.category,
       aliasEntry: entry,
-      aliasMatch: aliasMatch || findBestAliasOccurrence(source, entry, entry.canonical),
+      aliasMatch: aliasMatch,
       yearsRequired: null,
       specificHandsOn: false,
       normalizedText: normalizeKey(source)
     };
   }
 
-  function createYearsRequirement(yearsMatch, source, strength, heading) {
-    var sourceText = String(source || "");
-    var matchIndex = sourceText.indexOf(yearsMatch[0]);
-    var matchLength = yearsMatch[0].length;
-    if (matchIndex < 0) {
-      var locatePattern = new RegExp("(?:\\(\\s*)?\\b" + yearsMatch[1] + "\\s*(?:\\+|plus)?\\s*\\)?\\s+years?\\b", "i");
-      var located = locatePattern.exec(sourceText);
-      matchIndex = located ? located.index : (yearsMatch.index || 0);
-      matchLength = located ? located[0].length : matchLength;
+  /* A stated duration: "5 years", "5+ years", "(5+) years", "5 (five) years", "5 yrs", "5 tahun", and a range such as
+     "5-7 years", which asks for its lower end. jd-extractor.js has already turned "five" and "between 5 and 7" into
+     these. "5 years ago" and "a 2 years contract" are no experience. Keep it equal to the pattern in jd-extractor.js. */
+  var YEARS_PATTERN = /(?:\(\s*)?\b(\d+(?:\.\d+)?)\s*(\+|plus)?\s*\)?\s*(?:(?:-|to|hingga)\s*\d+(?:\.\d+)?\s*\+?\s*)?(?:\([a-z]+\)\s*)?(?:years?|yrs?|tahun)\b(?!\s+(?:ago|old|contract|bond|lalu|lepas|kontrak)\b)/gi;
+
+  /* No posting asks for more than this. A bigger number is the employer's own history: "a bank with over
+     60 years behind it". */
+  var MOST_YEARS_ASKED = 20;
+
+  function findDurations(text) {
+    return Array.from(String(text || "").matchAll(YEARS_PATTERN));
+  }
+
+  /* the length of a contract, or the employer's own history */
+  function isOtherDuration(text, stated) {
+    var before = text.slice(0, stated.index), after = text.slice(stated.index + stated[0].length);
+    if (/^[^.;,]*\b(?:experience|pengalaman)\b/i.test(after)) return false;
+    return /\b(?:contract|kontrak|renewable|tempoh|bond)\b[^.;,]{0,25}$/i.test(before) || /^\s*\(?(?:fixed[- ]term |renewable )?(?:contract|kontrak|bond)\b/i.test(after) ||
+      /\b(?:we|we've|kami)\b[^.;,]*\bfor (?:about |over |more than |almost )?$/i.test(before);
+  }
+
+  /* what years are asked in when they are asked in his own trade, and the words around them that name nothing */
+  var OWN_TRADE = /\b(?:software|full[- ]?stack|web|programmer|programming|coding|developers?|back[- ]?end|front[- ]?end|information technology|it|apis?|perisian|pengaturcaraan|pengaturcara|pembangun)\b/gi;
+  var OTHER_TRADE = /\b(?:lead\w*|manag\w*|supervis\w*|sales|marketing|audit\w*|account\w*|nurs\w*|teach\w*|support|business|civil|mechanical|electrical|hardware|recruit\w*|memimpin|mengurus|pengurus\w*|penyelia\w*)\b/i;
+  var FILLER = "at|least|a|an|the|of|in|on|as|is|are|be|to|for|with|and|or|any|our|your|you|we|who|has|have|having|had|must|should|possess|possesses|bring|need|needs|required|preferred|plus|added|advantage|" +
+    "minimum|min|maximum|max|more|than|over|up|about|around|approximately|total|full|time|years?|yrs?|" +
+    "experiences?|experienced|working|work|works|worked|hands|hand|proven|solid|strong|good|relevant|related|similar|same|prior|previous|practical|professional|commercial|industry|industrial|field|area|areas|role|roles|position|positions|capacity|environment|background|track|record|equivalent|post|graduation|" +
+    "developing|development|develop|building|build|built|designing|design|delivering|deliver|shipping|creating|maintaining|implementing|writing|engineering|engineers?|production|enterprise|scalable|complex|large|scale|modern|commercial|applications?|apps?|systems?|solutions?|products?|projects?|platforms?|services?|technology|technologies|candidates?|applicants?|junior|mid|senior|level|" +
+    "sekurang|kurangnya|kurang|pengalaman|berpengalaman|kerja|bekerja|dalam|bidang|berkaitan|yang|atau|dan|dengan|sebagai|mempunyai|memiliki|lebih|daripada|minimum|tahun|pembangunan|aplikasi|sistem|laman|relevan|calon|jawatan|diperlukan|diutamakan|digalakkan|di|membangunkan";
+  var LEADING_FILLER = new RegExp("^(?:[^a-z0-9]*(?:" + FILLER + ")(?![a-z0-9+#])|[^a-z0-9]+)+", "i");
+  var TRAILING_FILLER = new RegExp("(?:(?:^|[^a-z0-9])(?!roles?|positions?|development)(?:" + FILLER + ")[^a-z0-9]*$|[^a-z0-9+#]+$)", "i");
+
+  function withoutFiller(text) {
+    var words = text.replace(LEADING_FILLER, ""), shorter = words;
+    do { words = shorter; shorter = words.replace(TRAILING_FILLER, ""); } while (shorter !== words);
+    return words;
+  }
+
+  /* What the years are in. "8 years of Python" and "3 years in ICU" ask for more than his 12 years of software
+     work can prove; "5 years in software development" does not. Returns null when no subject is named, or it
+     is his own trade; else its name and, for a technology, the entry that may hold evidence. */
+  function subjectOfYears(source, stated, index) {
+    var before = source.slice(0, stated.index).split(/[;,]\s*|\.\s+/).pop();
+    var after = source.slice(stated.index + stated[0].length).split(/[;,](?!\d{3}\b)\s*|\.\s+|\.$|\b(?:including|of which|with at least|with minimum)\b|\bwith (?:an? )?(?=degree|diploma|bachelor)/i)[0];
+    function technologies(text) {
+      return findAliasMatches(text, index).map(function (match) { return match.entry; }).filter(function (entry, position, list) {
+        return !entry.isQualification && ["professionalExperience", "educationCoursework", "languagesCommunication"].indexOf(entry.category) === -1 &&
+          list.indexOf(entry) === position;
+      });
     }
-    var suffix = sourceText.slice(matchIndex + matchLength);
+    /* "5 years of software engineering in C# or Java" are years of software engineering */
+    var first = findAliasMatches(after, index)[0], lead = first ? normalizeKey(after).slice(0, first.start) : "";
+    if (/\b(?:software|web|full[- ]?stack|back[- ]?end|application|perisian) (?:engineer\w*|develop\w*|programm\w*)|\bpembangunan (?:perisian|web|aplikasi)\b/.test(lead)) return null;
+    var named = technologies(after);
+    if (!named.length) named = technologies(before);
+    if (named.length) {
+      return { name: named.slice(0, 2).map(function (entry) { return entry.canonical; }).join(/\bor\b|\batau\b|\//i.test(after) ? " / " : ", "),
+        entry: named.find(function (entry) { return entry.hasProfessional; }) || named[0] };
+    }
+    /* before the number only what is said to be experience counts: "Nursing experience: 3 years" */
+    var experience = /\b(?:experience|pengalaman)\b/i.test(before) && !inferQualificationLevel(before) ? before : "";
+    var words = withoutFiller(after) || withoutFiller(experience);
+    if (!words || !/[a-z]{2}/i.test(words)) return null;
+    var other = OTHER_TRADE.test(words);
+    if (!other && (OWN_TRADE.lastIndex = 0, OWN_TRADE.test(words))) return null;
+    return { name: dropOddBrackets(words.split(/\s+/).slice(0, 8).join(" ").slice(0, 60)), entry: null };
+  }
+
+  function createYearsRequirement(yearsMatch, source, strength, heading, index) {
+    if (Number(yearsMatch[1]) > MOST_YEARS_ASKED) return { ignored: true };
+    /* jd-extractor.js hands over only the number, so find it again in the line it came from */
+    var sourceText = String(source || "");
+    var stated = findDurations(sourceText).find(function (match) { return match[1] === yearsMatch[1]; });
+    if (stated && isOtherDuration(sourceText, stated)) return { ignored: true };
+    var subject = stated ? subjectOfYears(sourceText, stated, index) : null;
     return {
-      term: yearsMatch[1] + (yearsMatch[2] ? "+ years" : " years"),
+      term: yearsMatch[1] + (yearsMatch[2] ? "+ years" : yearsMatch[1] === "1" ? " year" : " years") + (subject ? " of " + subject.name : ""),
       original: String(source || "").replace(/\s+/g, " ").trim(),
       strength: strength || "neutral",
       heading: heading || null,
@@ -921,8 +894,9 @@
       aliasEntry: null,
       yearsRequired: Number(yearsMatch[1]),
       normalizedText: normalizeKey(source),
-      specificHandsOn: /^\s*of\s+hands[- ]on\s+experience\s+(?:with|in)\b/i.test(suffix),
-      specificHandsOnText: suffix
+      /* years of one technology: nobody published them, so neither his career nor the AI can vouch for them */
+      specificHandsOn: !!(subject && subject.entry),
+      subject: subject
     };
   }
 
@@ -930,11 +904,12 @@
     var text = String(source || "").replace(/\s+/g, " ").trim();
     if (!text) return null;
     if (/^or\s+(a\s+)?related\s+field\.?$/i.test(text)) return { ignored: true };
-    if (hasPrivacyTerm(text, index.privacyExclusions)) return { ignored: true };
+    if (hasPrivacyTerm(text, []) || isOffer(text)) return { ignored: true };
+    if (/\b(?:nric|home address|date of birth)\b/.test(normalizeKey(text))) return { ignored: true };
     var resolved = resolveAlias(text, index);
     if (resolved) return createAliasRequirement(resolved, text, strength, heading);
     return {
-      term: toTitleCase(text),
+      term: asTerm(text),
       original: text,
       strength: strength || "neutral",
       heading: heading || null,
@@ -954,10 +929,10 @@
     if (matches.length) return matches[0];
     if (index.educationTerms[normalized]) {
       return {
-        canonical: index.educationTerms[normalized],
+        canonical: index.educationTerms[normalized].name,
         category: "educationCoursework",
         evidenceType: "academic",
-        evidence: [index.educationTerms[normalized]],
+        evidence: [index.educationTerms[normalized].evidence],
         hasProfessional: false,
         hasAcademic: true,
         hasUserProvided: false
@@ -966,9 +941,35 @@
     return null;
   }
 
+  /* "React Native" does not ask for React */
+  function isInsideLongerName(source, entry, match, index) {
+    return !!match && findAliasMatches(source, index).some(function (other) {
+      return other.entry !== entry && other.start <= match.start && other.end >= match.end;
+    });
+  }
+
+  var LONGEST_LINE = 100000;
+
   function extractRequirements(normalizedJd, index) {
     var requirements = [];
     var seen = Object.create(null);
+    var sections = Array.isArray(normalizedJd && normalizedJd.sections) ? normalizedJd.sections : [];
+    var sourceSections = sections.length ? sections : [{ heading: null, strength: "neutral", lines: String(normalizedJd && normalizedJd.normalizedText || "").split("\n") }];
+
+    /* The report follows the posting from top to bottom, so that it can be ticked off against it: every
+       requirement remembers its line, and where in that line it stands. */
+    var lineNumbers = Object.create(null);
+    var lineCount = 0;
+    sourceSections.forEach(function (section) {
+      (Array.isArray(section.lines) ? section.lines : []).forEach(function (line) {
+        lineCount += 1;
+        if (!lineNumbers[line]) lineNumbers[line] = lineCount;
+      });
+    });
+    function addAt(line, start, requirement) {
+      if (requirement) requirement.place = (lineNumbers[line] || lineCount + 1) * LONGEST_LINE + start;
+      addRequirement(requirement);
+    }
 
     function addRequirement(requirement) {
       if (!requirement || requirement.ignored) return;
@@ -988,55 +989,81 @@
     var normalizedTerms = Array.isArray(normalizedJd && normalizedJd.terms) ? normalizedJd.terms : [];
     for (var termIndex = 0; termIndex < normalizedTerms.length; termIndex += 1) {
       var atomic = normalizedTerms[termIndex] || {};
+      if (isAdministrativeSection(atomic.section)) continue;
       var sourceText = atomic.sourceText || atomic.term || "";
-      var atomicYears = String(atomic.term || "").match(/^(\d+)\s*(\+)?\s+years?$/i);
+      var sectionStrength = atomic.section === "Preferred Skills" ? "preferred" : atomic.section === "Required Skills" ? "required"
+        : atomic.strength === "preferred" ? "neutral" : atomic.strength;
+      var atomicYears = String(atomic.term || "").match(/^(\d+(?:\.\d+)?)\s*(\+)?\s+years?$/i);
       if (atomicYears) {
-        addRequirement(createYearsRequirement(atomicYears, sourceText, atomic.strength, atomic.section));
+        addAt(sourceText, Math.max(0, sourceText.indexOf(atomicYears[1])),
+          createYearsRequirement(atomicYears, sourceText, strengthIn(sourceText, atomicYears[1], sectionStrength), atomic.section, index));
         continue;
       }
       var atomicEntry = index.aliasMap[normalizeKey(atomic.term)] || resolveAlias(atomic.term, index);
-      if (atomicEntry) {
-        addRequirement(createAliasRequirement(
-          atomicEntry,
-          sourceText,
-          atomic.strength,
-          atomic.section,
-          findBestAliasOccurrence(sourceText, atomicEntry, atomic.term)
-        ));
-      }
+      if (!atomicEntry) continue;
+      var atomicMatch = findBestAliasOccurrence(sourceText, atomicEntry, atomic.term);
+      /* it stands there with another meaning, or as something the job does not need */
+      if (!atomicMatch && (atomicEntry.aliases || []).concat(atomic.term, atomicEntry.canonical).some(function (alias) {
+        return normalizeKey(sourceText).indexOf(normalizeKey(alias)) !== -1;
+      })) continue;
+      if (isInsideLongerName(sourceText, atomicEntry, atomicMatch, index)) continue;
+      var atomicStrength = strengthIn(sourceText, atomicMatch && atomicMatch.aliasKey, sectionStrength);
+      addAt(sourceText, atomicMatch ? atomicMatch.start : 0,
+        createAliasRequirement(atomicEntry, sourceText, atomicStrength, atomic.section, atomicMatch));
     }
 
-    var sections = Array.isArray(normalizedJd && normalizedJd.sections) ? normalizedJd.sections : [];
-    var sourceSections = sections.length ? sections : [{ heading: null, strength: "neutral", lines: String(normalizedJd && normalizedJd.normalizedText || "").split("\n") }];
     for (var sectionIndex = 0; sectionIndex < sourceSections.length; sectionIndex += 1) {
       var section = sourceSections[sectionIndex];
       if (isAdministrativeSection(section.heading)) continue;
       var lines = Array.isArray(section.lines) ? section.lines : [];
       for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
         if (isAdministrativeLine(lines[lineIndex])) continue;
-        var parts = splitLine(lines[lineIndex]);
+        var contact = isContactLine(lines[lineIndex]);
+        var lineFound = false;
+        var parts = joinQualifications(splitLine(lines[lineIndex]));
         if (!parts.length) parts = [String(lines[lineIndex] || "").trim()];
+        var nextStart = 0;
         for (var partIndex = 0; partIndex < parts.length; partIndex += 1) {
           var source = parts[partIndex];
+          var start = nextStart;
+          nextStart += normalizeKey(source).length + 1;
           var foundSpecific = false;
-          var yearsPattern = /(?:\(\s*)?\b(\d+)\s*(\+|plus)?\s*\)?\s+years?\b/gi;
-          var yearsMatch;
-          while ((yearsMatch = yearsPattern.exec(String(source || ""))) !== null) {
-            addRequirement(createYearsRequirement(yearsMatch, source, section.strength, section.heading));
+          var strength = strengthIn(lines[lineIndex], source.split(",")[0].slice(0, 40), section.strength);
+          var durations = findDurations(source);
+          for (var durationIndex = 0; durationIndex < durations.length; durationIndex += 1) {
+            addAt(lines[lineIndex], start + durations[durationIndex].index,
+              createYearsRequirement(durations[durationIndex], source, strength, section.heading, index));
             foundSpecific = true;
+          }
+          /* "a degree with 3 years of experience" is two requirements */
+          var study = durations.length ? source.slice(0, durations[0].index).split(/\b(?:with|and|plus|dengan|dan|serta)\b(?=[^,]*$)/)[0].trim() : "";
+          if (study && inferQualificationLevel(study) && isRequirementBearingSection(section.heading)) {
+            addAt(lines[lineIndex], start, createGenericRequirement(study, strength, section.heading, index));
           }
           var aliases = findAliasMatches(source, index);
           for (var aliasIndex = 0; aliasIndex < aliases.length; aliasIndex += 1) {
-            addRequirement(createAliasRequirement(aliases[aliasIndex].entry, source, section.strength, section.heading, aliases[aliasIndex]));
+            addAt(lines[lineIndex], start + aliases[aliasIndex].start,
+              createAliasRequirement(aliases[aliasIndex].entry, source, strength, section.heading, aliases[aliasIndex]));
             foundSpecific = true;
           }
-          if (!foundSpecific && isRequirementBearingSection(section.heading) && !looksLikeProse(source)) {
-            addRequirement(createGenericRequirement(source, section.strength, section.heading, index));
+          /* named, but as something else or as not needed */
+          if (!foundSpecific && !contact && collectAliasOccurrences(source, index, true).some(function (match) {
+            return NEGATED_BEFORE.test(normalizeKey(source).slice(0, match.start));
+          })) foundSpecific = true;
+          if (!foundSpecific && !contact && isRequirementBearingSection(section.heading) && !looksLikeProse(source) && !ONLY_OPTIONAL_PATTERN.test(source)) {
+            addAt(lines[lineIndex], start, createGenericRequirement(source, strength, section.heading, index));
+            foundSpecific = true;
           }
+          if (foundSpecific) lineFound = true;
+        }
+        /* a long requirement that names nothing known is still one: better its first words than silence */
+        if (!lineFound && !contact && isRequirementBearingSection(section.heading) && isLongRequirement(lines[lineIndex])) {
+          addAt(lines[lineIndex], 0, createGenericRequirement(shorten(lines[lineIndex]), section.strength, section.heading, index));
         }
       }
     }
-    return assignRequirementIds(dedupeNestedAliasRequirements(requirements));
+    return assignRequirementIds(dedupeNestedAliasRequirements(requirements)
+      .sort(function (left, right) { return left.place - right.place; }));
   }
 
   function dedupeNestedAliasRequirements(requirements) {
@@ -1101,11 +1128,8 @@
     var strengthFactor = STRENGTH_FACTOR[requirement.strength] || STRENGTH_FACTOR.neutral;
     if (requirement.yearsRequired !== null) {
       if (requirement.specificHandsOn) {
-        var handsOnMatches = findAliasMatches(requirement.specificHandsOnText, index);
-        var professionalHandsOn = handsOnMatches.find(function (match) {
-          return match.entry && match.entry.hasProfessional;
-        });
-        if (professionalHandsOn) {
+        var professionalHandsOn = requirement.subject;
+        if (professionalHandsOn.entry.hasProfessional && index.documentedYears >= requirement.yearsRequired) {
           return {
             id: requirement.id,
             term: requirement.term,
@@ -1121,6 +1145,21 @@
           };
         }
       }
+      if (requirement.subject && index.documentedYears >= requirement.yearsRequired) {
+        return {
+          id: requirement.id,
+          term: requirement.term,
+          original: requirement.original,
+          label: "Unverified (the recruiter profile does not show years in this)",
+          category: requirement.category,
+          classification: "unverified",
+          evidenceType: "unverified",
+          evidence: [],
+          evidenceRefs: [],
+          strength: requirement.strength,
+          strengthFactor: strengthFactor
+        };
+      }
       if (index.documentedYears >= requirement.yearsRequired) {
         return {
           id: requirement.id,
@@ -1131,7 +1170,7 @@
           classification: "strong",
           evidenceType: "professional",
           evidence: index.tenureEvidence.slice(),
-          evidenceRefs: [],
+          evidenceRefs: index.tenureRefs.slice(),
           strength: requirement.strength,
           strengthFactor: strengthFactor
         };
@@ -1173,9 +1212,10 @@
           id: requirement.id,
           term: aliasEntry.canonical,
           original: requirement.original,
-          label: "Partial match (academic exposure)",
+          label: aliasEntry.isQualification
+            ? "Strong match (academic exposure: published qualification evidence)" : "Partial match (academic exposure)",
           category: aliasEntry.category || requirement.category,
-          classification: "partial",
+          classification: aliasEntry.isQualification ? "strong" : "partial",
           evidenceType: "academic",
           evidence: aliasEntry.evidence.slice(),
           evidenceRefs: Array.isArray(aliasEntry.evidenceRefs) ? aliasEntry.evidenceRefs.slice() : [],
@@ -1200,16 +1240,19 @@
       }
     }
 
-    var requiredQualificationLevel = inferQualificationLevel(requirement.term);
+    /* of "Bachelor's or Master's degree", the lower one is enough */
+    var requiredQualificationLevel = Math.min.apply(null, qualificationLevels(requirement.term).concat(5)) % 5;
     if (requiredQualificationLevel > 0 && requirement.category === "educationCoursework") {
       if (index.highestQualificationLevel >= requiredQualificationLevel) {
+        var otherField = asksForAnotherField(requirement.term);
         return {
           id: requirement.id,
           term: requirement.term,
           original: requirement.original,
-          label: "Strong match (academic exposure: published qualification evidence)",
+          label: otherField ? "Partial match (academic exposure: a qualification in another field)"
+            : "Strong match (academic exposure: published qualification evidence)",
           category: requirement.category,
-          classification: "strong",
+          classification: otherField ? "partial" : "strong",
           evidenceType: "academic",
           evidence: [index.highestQualificationLabel],
           evidenceRefs: [],
@@ -1243,7 +1286,7 @@
         category: requirement.category,
         classification: "partial",
         evidenceType: "academic",
-        evidence: index.academicEvidence.slice(0, 2),
+        evidence: [index.highestQualificationLabel],
         evidenceRefs: [],
         strength: requirement.strength,
         strengthFactor: strengthFactor
@@ -1405,6 +1448,7 @@
     return {
       score: totalScore,
       deterministicScore: totalScore,
+      documentedYears: Math.floor(index.documentedYears),
       requirements: detailedRequirements,
       categories: categoryScores,
       strongMatches: strongMatches,

@@ -7,6 +7,8 @@ import vm from "node:vm";
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const chatbotPath = path.join(repoRoot, "assets", "js", "chatbot.js");
 const workerPath = path.join(repoRoot, "cloud", "aimeer-worker.js");
+/* the text model, by the name the Worker's own source gives it */
+const textModel = fs.readFileSync(workerPath, "utf8").match(/^const MODEL = "(@cf\/[^"]+)";$/m)[1];
 
 function loadExplanationHelper() {
   const source = fs.readFileSync(chatbotPath, "utf8");
@@ -306,7 +308,7 @@ test("worker assembles the jd-explanation prompt server-side with KB and disclai
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), "http://localhost:8080");
   assert.ok(aiInput);
-  assert.equal(aiInput.model, "@cf/openai/gpt-oss-20b");
+  assert.equal(aiInput.model, textModel);
   assert.match(aiInput.input.messages[0].content, /Recruiter KB facts/);
   assert.match(aiInput.input.messages[0].content, /Repeat this disclaimer verbatim/i);
   assert.match(aiInput.input.messages[0].content, /keserasian anggaran/i);

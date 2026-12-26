@@ -11,6 +11,24 @@ const extractorPath = path.join(repoRoot, 'assets', 'js', 'jd-extractor.js');
 const matcherPath = path.join(repoRoot, 'assets', 'js', 'jd-matcher.js');
 const reasoningPath = path.join(repoRoot, 'assets', 'js', 'jd-reasoning.js');
 
+/* The revision and the text model change when a new Worker is pasted, so every test takes them from its source. */
+function workerConstant(name, pattern) {
+  const found = fs.readFileSync(workerPath, 'utf8').match(new RegExp(`^const ${name} = "(.*)";$`, 'm'));
+  assert.ok(found && pattern.test(found[1]), `the Worker should set ${name} to something like ${pattern}`);
+  return found[1];
+}
+const WORKER_REVISION = workerConstant('WORKER_REVISION', /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/);
+const LLM_MODEL = workerConstant('MODEL', /^@cf\/[\w./-]+$/);
+
+const DEFAULT_POSTING = `Required Skills:
+- Kubernetes
+- Azure
+- Azure DevOps
+- Bicep
+Preferred Skills:
+- CI/CD
+`;
+
 function loadProfile() {
   return JSON.parse(fs.readFileSync(profilePath, 'utf8'));
 }
@@ -49,16 +67,7 @@ async function loadWorker(fresh) {
 
 function buildValidRequest(options = {}) {
   const language = typeof options === 'string' ? options : (options.language || 'en');
-  const text = typeof options === 'string' || !options.text
-    ? `Required Skills:
-- Kubernetes
-- Azure
-- Azure DevOps
-- Bicep
-Preferred Skills:
-- CI/CD
-`
-    : options.text;
+  const text = typeof options === 'string' || !options.text ? DEFAULT_POSTING : options.text;
   const harness = loadBrowserHarness();
   const profile = loadProfile();
   const normalized = harness.JDExtractor.normalize(text);
@@ -281,7 +290,7 @@ test('jd-reasoning accepts a bounded valid request and returns strict JSON reaso
   assert.equal(parsed.requirements.length, request.deterministicInput.requirements.length);
 
   assert.equal(response.aiCalls.length, 1, 'bounded reasoning should invoke Workers AI exactly once');
-  assert.equal(response.aiCalls[0].model, '@cf/openai/gpt-oss-20b');
+  assert.equal(response.aiCalls[0].model, LLM_MODEL);
   assert.equal(response.aiCalls[0].payload.temperature <= 0.2, true, 'reasoning should use a low temperature');
   /* The cap was a flat 900, which could not hold six prose fields per requirement — the model's
      JSON was truncated mid-object in production. It now scales with the requirement count and is
@@ -831,7 +840,7 @@ test('jd-scoring accepts a bounded valid request and returns strict JSON reasoni
       1,
       'the worker should assemble its own single system prompt on every call'
     );
-    assert.equal(call.model, '@cf/openai/gpt-oss-20b');
+    assert.equal(call.model, LLM_MODEL);
     assert.equal(call.payload.temperature <= 0.2, true);
   }
   assert.equal(
@@ -1964,7 +1973,6 @@ test('the reasoning prompt never shows the model a matchLevel-shaped classificat
 
 /* ---------------- Clef: jd-decide, chat triage, clef-probe ---------------- */
 
-const LLM_MODEL = '@cf/openai/gpt-oss-20b';
 const isClef = (model) => model === '@cf/cloudflare/clef-flash';
 
 function buildDecideRequest(options = {}) {
@@ -2016,17 +2024,10 @@ function decideAi({ clef = clefAnswerer(), narrative = 'Ameer brings adjacent Az
   };
 }
 
-function browserCheck(request, json) {
+function browserCheck(request, json, text = DEFAULT_POSTING) {
   const harness = loadBrowserHarness();
   const profile = loadProfile();
-  const normalized = harness.JDExtractor.normalize(`Required Skills:
-- Kubernetes
-- Azure
-- Azure DevOps
-- Bicep
-Preferred Skills:
-- CI/CD
-`);
+  const normalized = harness.JDExtractor.normalize(text);
   const deterministicResult = harness.JDMatcher.scoreJobDescription(normalized, profile);
   const input = harness.JDReasoning.buildInput(normalized, deterministicResult, profile, request.language);
   const decisionInput = harness.JDReasoning.buildDecisionInput(input, profile);
@@ -2034,11 +2035,50 @@ Preferred Skills:
   return { harness, decisionInput, deterministicResult, validated };
 }
 
+const choice = (value, probability) => ({ type: 'choice', choice: value, probabilities: { [value]: probability } });
+const noEvidence = choice('none', 0.9);
+
+/* Clef's answers by the name of the requirement, as { Kubernetes: { level, evidence } }. Whatever is left out gets
+   clefAnswerer's default. */
+function clefByTerm(answers) {
+  return clefAnswerer((name, question, payload) => {
+    const [kind, index] = name.split('_');
+    const asked = payload.state.requirements[index];
+    return asked && answers[asked.requirement] ? answers[asked.requirement][kind] : undefined;
+  });
+}
+
+/* A posting through the browser's request builder, the Worker and the browser's validator. Every requirement's
+   decision comes back under its name. */
+async function decide(text, ai = {}) {
+  const request = buildDecideRequest({ text });
+  const result = await callWorker(request, { freshWorker: true, aiImpl: decideAi(ai) });
+  assert.equal(result.status, 200, `the Worker refused ${JSON.stringify(text.slice(0, 60))}: ${JSON.stringify(result.json)}`);
+  const { validated } = browserCheck(request, result.json, text);
+  assert.equal(validated.ok, true, validated.error);
+  const terms = new Map(request.deterministicInput.requirements.map((item) => [item.id, item.term]));
+  return {
+    request,
+    aiCalls: result.aiCalls,
+    reasoning: JSON.parse(result.json.reasoning),
+    decisions: Object.fromEntries(JSON.parse(result.json.reasoning).requirements
+      .map((item) => [terms.get(item.requirementId), item]))
+  };
+}
+
+/* what the text model is told when it writes the paragraph */
+function narrativeBrief(aiCalls) {
+  const { messages } = aiCalls.find((call) => !isClef(call.model)).payload;
+  const content = messages.find((message) => message.role === 'user').content;
+  return JSON.parse(content.slice(content.indexOf('{')));
+}
+function decisionsForNarrative(aiCalls) { return narrativeBrief(aiCalls).decisions; }
+
 test('jd-decide relays Clef decisions in the shape the browser validator already accepts', async () => {
   const request = buildDecideRequest();
   const result = await callWorker(request, { freshWorker: true, aiImpl: decideAi() });
   assert.equal(result.status, 200, JSON.stringify(result.json));
-  assert.equal(result.json.revision, '2026-10-03-clef-3');
+  assert.equal(result.json.revision, WORKER_REVISION);
 
   const reasoning = JSON.parse(result.json.reasoning);
   assert.equal(reasoning.engine, 'clef');
@@ -2088,40 +2128,34 @@ test('jd-decide asks one Clef call: two questions per requirement plus the overa
 });
 
 test('jd-decide demotes a level its evidence cannot back, and never calls a demotion confident', async () => {
-  const request = buildDecideRequest();
-  const clef = clefAnswerer((name, question, payload) => {
-    if (name === 'level_0') return { type: 'choice', choice: 'direct-professional', probabilities: { 'direct-professional': 0.95 } };
-    if (name === 'evidence_0') {
-      const academic = payload.state.publishedEvidence.find((record) => record.evidenceType === 'academic');
-      return { type: 'choice', choice: academic.id, probabilities: { [academic.id]: 0.8 } };
-    }
-    if (name === 'level_1') return { type: 'choice', choice: 'transferable-professional', probabilities: { 'transferable-professional': 0.9 } };
-    if (name === 'evidence_1') return { type: 'choice', choice: 'none', probabilities: { none: 0.9 } };
-    if (name === 'level_2') return { type: 'choice', choice: 'explicit-gap', probabilities: { 'explicit-gap': 0.6 } };
-    if (name === 'level_3') return { type: 'choice', choice: 'invented-level', probabilities: { 'invented-level': 0.99 } };
-    return undefined;
+  const { decisions } = await decide(`Required Skills:
+- Kubernetes
+- Terraform
+- Kafka
+- Bicep
+`, {
+    clef: clefByTerm({
+      Kubernetes: { level: choice('direct-professional', 0.95), evidence: choice('academic.intelligent-systems', 0.8) },
+      Terraform: { level: choice('transferable-professional', 0.9), evidence: noEvidence },
+      Kafka: { level: choice('explicit-gap', 0.6) },
+      Bicep: { level: choice('invented-level', 0.99) }
+    })
   });
-  const result = await callWorker(request, { freshWorker: true, aiImpl: decideAi({ clef }) });
-  assert.equal(result.status, 200, JSON.stringify(result.json));
-  const [first, second, third, fourth] = JSON.parse(result.json.reasoning).requirements;
 
-  assert.equal(first.matchLevel, 'academic-foundation');
-  assert.equal(first.confidence, 'low');
-  assert.equal(first.probability, undefined);
-  assert.equal(second.matchLevel, 'unverified');
-  assert.deepEqual(second.evidenceRefs, []);
-  assert.equal(third.matchLevel, 'explicit-gap');
-  assert.deepEqual(third.evidenceRefs, []);
-  assert.equal(third.confidence, 'medium');
+  assert.equal(decisions.Kubernetes.matchLevel, 'academic-foundation');
+  assert.equal(decisions.Terraform.matchLevel, 'unverified');
+  assert.deepEqual(decisions.Terraform.evidenceRefs, []);
+  assert.equal(decisions.Kafka.matchLevel, 'explicit-gap');
+  assert.deepEqual(decisions.Kafka.evidenceRefs, []);
+  assert.equal(decisions.Kafka.confidence, 'medium');
   /* An unreadable level falls back to the keyword verdict: Bicep is a strong professional keyword
-     match citing the Azure delivery record. Reported as low confidence with no probability. */
-  assert.equal(fourth.matchLevel, 'direct-professional');
-  assert.deepEqual(fourth.evidenceRefs, ['professional.azure-delivery']);
-  assert.equal(fourth.confidence, 'low');
-  assert.equal(fourth.probability, undefined);
-
-  const { validated } = browserCheck(request, result.json);
-  assert.equal(validated.ok, true, validated.error);
+     match citing the Azure delivery record. */
+  assert.equal(decisions.Bicep.matchLevel, 'direct-professional');
+  assert.deepEqual(decisions.Bicep.evidenceRefs, ['professional.azure-delivery']);
+  for (const demoted of ['Kubernetes', 'Terraform', 'Bicep']) {
+    assert.equal(decisions[demoted].confidence, 'low', demoted);
+    assert.equal(decisions[demoted].probability, undefined, demoted);
+  }
 });
 
 test('jd-decide never relays a narrative that looks like a schema, markup or its own percentage', async () => {
@@ -2129,11 +2163,11 @@ test('jd-decide never relays a narrative that looks like a schema, markup or its
     const result = await callWorker(buildDecideRequest(), { freshWorker: true, aiImpl: decideAi({ narrative }) });
     assert.equal(result.status, 200);
     const reasoning = JSON.parse(result.json.reasoning);
-    assert.match(reasoning.narrative, /^Good fit\. /);
+    assert.match(reasoning.narrative, /^Published professional evidence directly covers /, 'and names no fit band: the browser prints its own');
     assert.equal(reasoning.overall.narrative, reasoning.narrative);
   }
   const ms = await callWorker(buildDecideRequest('ms'), { freshWorker: true, aiImpl: decideAi({ narrative: '' }) });
-  assert.match(JSON.parse(ms.json.reasoning).narrative, /^Padanan baik\. /);
+  assert.match(JSON.parse(ms.json.reasoning).narrative, /^Bukti profesional terbitan meliputi /);
   assert.match(JSON.parse(ms.json.reasoning).requirements[0].verificationQuestion, /Ameer/);
 });
 
@@ -2160,49 +2194,309 @@ test('jd-decide trims an over-long narrative at a sentence, never mid-word', asy
   assert.equal(kept, short);
 });
 
-test('an unsure Clef decision gives way to the keyword verdict; a confident one stands', async () => {
-  /* Requirements: 0 Kubernetes (keyword: unverified), 1 Azure (strong, no keyword ref),
-     2 Azure DevOps (strong, cites production-delivery + azure-delivery), 3 Bicep (strong, cites
-     azure-delivery), 4 Production delivery (strong, cites production-delivery). */
-  const request = buildDecideRequest();
-  const level = (choice, p) => ({ type: 'choice', choice, probabilities: { [choice]: p } });
-  const none = { type: 'choice', choice: 'none', probabilities: { none: 0.9 } };
-  const clef = clefAnswerer((name, question, payload) => {
-    const azure = payload.state.publishedEvidence.find((record) => record.id === 'professional.azure-delivery');
-    switch (name) {
-      case 'level_0': return level('direct-professional', 0.3);   /* unsure, keyword says unverified */
-      case 'evidence_0': return { type: 'choice', choice: azure.id, probabilities: { [azure.id]: 0.6 } };
-      case 'level_1': return level('explicit-gap', 0.35);         /* unsure; keyword strong, no ref of its own */
-      case 'evidence_1': return { type: 'choice', choice: azure.id, probabilities: { [azure.id]: 0.5 } };
-      case 'level_2': return level('explicit-gap', 0.25);         /* the live FastAPI case */
-      case 'evidence_2': return none;
-      case 'level_3': return level('learning-bridge', 0.4);       /* exactly at the bar: stands */
-      case 'evidence_3': return { type: 'choice', choice: azure.id, probabilities: { [azure.id]: 0.7 } };
-      case 'level_4': return level('explicit-gap', 0.92);         /* confident: stands, even against the keyword pass */
-      default: return undefined;
-    }
+test('an unsure Clef decision gives way to the keyword verdict, and one at the bar stands', async () => {
+  const azure = 'professional.azure-delivery';
+  const { decisions } = await decide(`Required Skills:
+- Kubernetes
+- GitHub Actions
+- Azure DevOps
+- Terraform
+`, {
+    clef: clefByTerm({
+      Kubernetes: { level: choice('direct-professional', 0.3), evidence: choice(azure, 0.6) },
+      'GitHub Actions': { level: choice('transferable-professional', 0.35), evidence: choice(azure, 0.5) },
+      'Azure DevOps': { level: choice('learning-bridge', 0.25), evidence: noEvidence },
+      Terraform: { level: choice('learning-bridge', 0.4), evidence: choice(azure, 0.7) }
+    })
   });
-  const result = await callWorker(request, { freshWorker: true, aiImpl: decideAi({ clef }) });
-  assert.equal(result.status, 200, JSON.stringify(result.json));
-  const [kubernetes, azure, devops, bicep, delivery] = JSON.parse(result.json.reasoning).requirements;
 
-  assert.equal(kubernetes.matchLevel, 'unverified');
-  assert.deepEqual(kubernetes.evidenceRefs, []);
-  assert.equal(azure.matchLevel, 'direct-professional', 'no keyword ref, so Clef\'s evidence pick is cited');
-  assert.deepEqual(azure.evidenceRefs, ['professional.azure-delivery']);
-  assert.equal(devops.matchLevel, 'direct-professional');
-  assert.deepEqual(devops.evidenceRefs, ['professional.production-delivery'], 'the keyword pass\'s own first ref');
-  for (const guarded of [kubernetes, azure, devops]) {
-    assert.equal(guarded.confidence, 'low');
-    assert.equal(guarded.probability, undefined, 'a keyword verdict carries no Clef probability');
+  assert.equal(decisions.Kubernetes.matchLevel, 'unverified', 'the profile does not have it');
+  assert.deepEqual(decisions.Kubernetes.evidenceRefs, []);
+  assert.equal(decisions['GitHub Actions'].matchLevel, 'direct-professional');
+  assert.deepEqual(decisions['GitHub Actions'].evidenceRefs, [azure], 'no record names it, so Clef\'s evidence pick is cited');
+  assert.equal(decisions['Azure DevOps'].matchLevel, 'direct-professional');
+  assert.deepEqual(decisions['Azure DevOps'].evidenceRefs, ['professional.production-delivery'], 'the keyword pass\'s own first ref');
+  for (const unsure of ['Kubernetes', 'GitHub Actions', 'Azure DevOps']) {
+    assert.equal(decisions[unsure].confidence, 'low', unsure);
+    assert.equal(decisions[unsure].probability, undefined, `${unsure}: a keyword verdict carries no Clef probability`);
   }
-  assert.equal(bicep.matchLevel, 'learning-bridge');
-  assert.equal(bicep.probability, 0.4);
-  assert.equal(delivery.matchLevel, 'explicit-gap');
-  assert.equal(delivery.confidence, 'high');
+  assert.equal(decisions.Terraform.matchLevel, 'learning-bridge');
+  assert.equal(decisions.Terraform.probability, 0.4);
+});
 
-  const { validated } = browserCheck(request, result.json);
-  assert.equal(validated.ok, true, validated.error);
+test('a confident gap stands where the profile proves nothing, and gives way where it does', async () => {
+  const { decisions } = await decide(`Required Skills:
+- Terraform
+- Kafka
+- SQL Server
+- C#
+- 5+ years of experience
+`, {
+    clef: clefByTerm({
+      Terraform: { level: choice('explicit-gap', 0.92), evidence: noEvidence },
+      Kafka: { level: choice('unverified', 0.7), evidence: noEvidence },
+      'SQL Server': { level: choice('explicit-gap', 0.92), evidence: noEvidence },
+      'C#': { level: choice('unverified', 0.97), evidence: noEvidence },
+      '5+ years': { level: choice('explicit-gap', 0.97), evidence: noEvidence }
+    })
+  });
+  const summary = Object.entries(decisions)
+    .map(([term, item]) => [term, item.matchLevel, item.confidence, item.probability, item.evidenceRefs]);
+
+  assert.deepEqual(summary, [
+    ['Terraform', 'explicit-gap', 'high', 0.92, []],
+    ['Kafka', 'unverified', 'medium', 0.7, []],
+    ['SQL Server', 'direct-professional', 'low', undefined, ['professional.database-design']],
+    ['C#', 'direct-professional', 'low', undefined, ['professional.web-api-architecture']],
+    ['5+ years', 'direct-professional', 'high', undefined, ['professional.career-tenure']]
+  ], 'years are arithmetic on published dates, so they stay certain; a doubted skill is reported as low confidence');
+});
+
+/* contradictsProof in assets/js/jd-reasoning.js and provenByKeywords in the Worker are one rule in two files. Every
+   kind of requirement goes through both, with an AI that is certain of a gap: where the gap does not stand, the side
+   takes the requirement as proven. */
+test('the browser and the Worker agree on what the profile proves', async () => {
+  const idPrefixes = {
+    coreTechnologies: 'core-technologies',
+    professionalExperience: 'professional-experience',
+    architectureDeliveryCloud: 'architecture-delivery-cloud',
+    domainIntegrations: 'domain-integrations',
+    mobile: 'mobile',
+    educationCoursework: 'education-coursework',
+    languagesCommunication: 'languages-communication'
+  };
+  const grid = [];
+  for (const classification of ['strong', 'partial', 'gap', 'unverified']) {
+    for (const evidenceType of ['professional', 'academic', 'user-provided', 'unverified']) {
+      for (const [category, prefix] of Object.entries(idPrefixes)) {
+        grid.push({
+          id: `req-${prefix}-${classification}-${evidenceType}`,
+          term: `${classification}, ${evidenceType}, ${category}`,
+          original: 'A requirement',
+          strength: 'required',
+          category,
+          yearsRequired: null,
+          specificHandsOn: false,
+          classification,
+          evidenceType,
+          evidenceRefs: []
+        });
+      }
+    }
+  }
+
+  const clef = clefAnswerer((name, question, payload) => {
+    const [kind, index] = name.split('_');
+    if (kind === 'level') return choice('explicit-gap', 0.95);
+    if (kind !== 'evidence') return undefined;
+    /* a record that fits, so that nothing is demoted for want of one */
+    return choice(payload.state.requirements[index].requirement.includes(', academic,')
+      ? 'academic.intelligent-systems'
+      : 'professional.azure-delivery', 0.9);
+  });
+  const provenInWorker = [];
+  for (let start = 0; start < grid.length; start += 48) {
+    const requirements = grid.slice(start, start + 48);
+    const request = buildDecideRequest();
+    request.deterministicInput.requirements = requirements;
+    const result = await callWorker(request, { freshWorker: true, aiImpl: decideAi({ clef }) });
+    assert.equal(result.status, 200, JSON.stringify(result.json));
+    JSON.parse(result.json.reasoning).requirements.forEach((decision, index) => {
+      assert.equal(decision.requirementId, requirements[index].id);
+      if (decision.matchLevel !== 'explicit-gap') provenInWorker.push(requirements[index].term);
+    });
+  }
+
+  const merged = loadBrowserHarness().JDReasoning.mergeResult({ score: 50, categories: {} }, {
+    narrative: 'Every requirement is a gap.',
+    requirements: grid.map((item) => ({
+      requirementId: item.id,
+      recruiterIntent: '',
+      expectedOutcome: '',
+      matchLevel: 'explicit-gap',
+      evidenceRefs: [],
+      transferableCapabilities: [],
+      limitation: '',
+      recruiterFraming: '',
+      verificationQuestion: '',
+      confidence: 'high',
+      probability: 0.95
+    })),
+    overall: { score: 50, fitBand: 'partial', narrative: 'Every requirement is a gap.' }
+  }, { requirements: grid, evidenceRegistry: [] });
+  const provenInBrowser = Array.from(merged.requirementReasoning)
+    .filter((item) => item.matchLevel !== 'explicit-gap')
+    .map((item) => item.term);
+
+  assert.deepEqual(provenInWorker, provenInBrowser);
+  assert.deepEqual(
+    provenInBrowser.slice().sort(),
+    Object.keys(idPrefixes).map((category) => `strong, professional, ${category}`)
+      .concat('strong, academic, educationCoursework').sort(),
+    'proven: a strong match on professional work, or on a degree the posting asks for'
+  );
+});
+
+test('the paragraph is written from the corrected decisions: nothing proven is called a gap in it', async () => {
+  const posting = `Requirements:
+- 5+ years of experience
+- C#
+- SQL Server
+- Kubernetes
+`;
+  for (const denial of ['explicit-gap', 'unverified']) {
+    const clef = clefAnswerer((name) => {
+      if (name.startsWith('level_')) return choice(denial, 0.95);
+      return name.startsWith('evidence_') ? noEvidence : undefined;
+    });
+    const { aiCalls } = await decide(posting, { clef });
+    const told = decisionsForNarrative(aiCalls);
+
+    assert.deepEqual(
+      told.map((item) => [item.requirement, item.decision]),
+      [
+        ['5+ years', 'direct-professional'],
+        ['C#', 'direct-professional'],
+        ['SQL Server', 'direct-professional'],
+        ['Kubernetes', denial]
+      ],
+      `Clef says ${denial} for all four`
+    );
+    for (const item of told.slice(0, 3)) assert.notEqual(item.evidence, '', `${item.requirement} comes with its proof`);
+
+    /* without the text model the paragraph is a template over the same decisions */
+    const { reasoning } = await decide(posting, { clef, narrative: new Error('llm down') });
+    assert.match(reasoning.narrative, /covers 3 of 4 requirements \(5\+ years, C#, SQL Server\)/);
+  }
+});
+
+test('the paragraph is about what the job is made of first, names the projects, and hears of every gap', async () => {
+  const posting = `Requirements:
+- Work with business users to gather requirements
+- Bachelor's degree in Computer Science
+- Good English
+- Flutter is a plus
+- 5+ years of experience
+- C#
+- Kubernetes
+`;
+  const brief = narrativeBrief((await decide(posting)).aiCalls);
+  assert.deepEqual(
+    brief.decisions.map((item) => item.requirement),
+    ['5+ years', 'C#', 'Kubernetes', 'Flutter', 'Stakeholder collaboration', "Bachelor's degree in Computer Science", 'English'],
+    'technologies and years, the optional ones, then communication and studies'
+  );
+  const evidence = Object.fromEntries(brief.decisions.map((item) => [item.requirement, item.evidence]));
+  assert.match(evidence['C#'], /^RetailAIM Plus; Abbott CRM Platform/);
+  assert.match(evidence.Flutter, /^SIRIM Check Your Label/);
+  assert.match(evidence['5+ years'], /12 years/, 'years are no skill, so they come with the career record');
+  assert.deepEqual(brief.notShown, [], 'Kubernetes is among the decisions');
+
+  /* more than the twelve that are judged: the paragraph may not read as if nothing were missing */
+  const long = `Requirements:
+${['C#', 'ASP.NET Core', 'Entity Framework', 'React', 'TypeScript', 'SQL Server', 'PostgreSQL', 'Azure DevOps', 'Git', 'Flutter', 'Laravel', 'Python',
+    'Angular', 'SSRS', 'Experience with trade promotion systems'].map((line) => `- ${line}`).join('\n')}
+`;
+  const { aiCalls } = await decide(long);
+  assert.deepEqual(narrativeBrief(aiCalls).notShown, ['Angular', 'SSRS'], 'by name, without the sentences nobody checked');
+  const { reasoning } = await decide(long, { narrative: new Error('llm down') });
+  assert.match(reasoning.narrative, /Worth confirming in screening: Angular, SSRS\./, 'nor may the template');
+});
+
+test('what the profile does not prove is at most close, in the decision and in the paragraph', async () => {
+  const sure = clefAnswerer((name) => name.startsWith('level_')
+    ? { type: 'choice', choice: 'direct-professional', probabilities: { 'direct-professional': 0.9 } } : undefined);
+  const { decisions, reasoning } = await decide('Requirements:\n- C#\n- Kubernetes\n', {
+    clef: sure, narrative: new Error('llm down')
+  });
+  assert.equal(decisions['C#'].matchLevel, 'direct-professional');
+  assert.equal(decisions.Kubernetes.matchLevel, 'adjacent-professional');
+  assert.doesNotMatch(reasoning.narrative, /directly covers[^.]*Kubernetes/);
+});
+
+test('an identity number is recognised with spaces as well as with hyphens', async () => {
+  for (const file of ['assets/js/jd-reasoning.js', 'cloud/aimeer-worker.js']) {
+    assert.match(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), /\\b\\d\{6\}\[- \]\\d\{2\}\[- \]\\d\{4\}\\b/, file);
+  }
+});
+
+test('the paragraph never denies a proven requirement, even one without a record to cite', async () => {
+  const { aiCalls } = await decide(`Requirements:
+- C#
+- Bachelor's Degree in Computer Science
+- GitHub Actions
+`, {
+    clef: clefAnswerer((name) => {
+      if (name.startsWith('level_')) return choice('explicit-gap', 0.95);
+      return name.startsWith('evidence_') ? noEvidence : undefined;
+    })
+  });
+  for (const item of decisionsForNarrative(aiCalls)) {
+    assert.doesNotMatch(item.decision, /^(?:unverified|explicit-gap)$/, item.requirement);
+  }
+});
+
+test('a proven requirement stays proven when Clef agrees and names no record', async () => {
+  const { aiCalls } = await decide(`Requirements:
+- 5+ years of experience
+- C#
+`, {
+    clef: clefAnswerer((name) => {
+      if (name.startsWith('level_')) return choice('direct-professional', 0.95);
+      return name.startsWith('evidence_') ? noEvidence : undefined;
+    })
+  });
+  assert.deepEqual(
+    decisionsForNarrative(aiCalls).map((item) => [item.requirement, item.decision]),
+    [['5+ years', 'direct-professional'], ['C#', 'direct-professional']]
+  );
+});
+
+/* The two sides hold the same limits and the same allowed keys. A request the Worker refuses costs the visitor the AI
+   report: a 400 that names a "jd-" rule is not retried. decide() fails when either side refuses the other. */
+test('the Worker accepts the request the browser builds, and the browser accepts the answer', async () => {
+  for (const filename of [
+    'jd-laravel-enterprise.txt',
+    'jd-kubernetes-transfer.txt',
+    'jd-mobile-framework-transfer.txt',
+    'jd-prose-heavy-senior-fullstack.txt'
+  ]) {
+    const { request, reasoning } = await decide(fs.readFileSync(path.join(__dirname, 'fixtures', filename), 'utf8'));
+    assert.equal(reasoning.requirements.length, request.deterministicInput.requirements.length, filename);
+  }
+});
+
+test('the Worker accepts a long posting that matches well', async () => {
+  await decide(`Requirements:
+- 5+ years of experience in software development
+- C# and ASP.NET Core
+- Entity Framework
+- SQL Server and PostgreSQL
+- React and TypeScript
+- Azure and Azure DevOps
+- Git
+- REST APIs
+- Flutter for our mobile app
+- Laravel for our older systems
+
+Nice to have:
+- Kubernetes
+`);
+});
+
+test('a line without a Latin letter or a digit does not cost the report', async () => {
+  await decide('Requirements:\n- C#\n- \u4F1A\u8BF4\u4E2D\u6587\n');
+});
+
+test('a posting he only matches on points without a record is still judged', async () => {
+  await decide("Requirements:\n- Bachelor's Degree in Computer Science\n- Kubernetes\n");
+});
+
+test('an identifier in a requirement line is withheld like the rest of the prose, and the report still works', async () => {
+  for (const line of ['C# (reference 920101-14-5523)', 'Candidate 920101-14-5523 already applied']) {
+    const { request } = await decide(`Requirements:\n- ${line}\n- Azure\n`);
+    assert.equal(JSON.stringify(request).includes('920101-14-5523'), false, line);
+  }
 });
 
 test('jd-decide maps the overall rubric onto the fit bands, and falls back to the decisions without it', async () => {
@@ -2312,11 +2606,11 @@ async function chatWith(message, ai) {
 test('chat triage sends salary and out-of-knowledge questions to the handoff without generating text', async () => {
   const salary = await chatWith('What package would he expect?', triageAi({ intent: 'compensation', answerable: 0.7 }));
   assert.deepEqual(salary.json, { reply: '', action: 'salary', intent: 'compensation' });
-  assert.equal(salary.aiCalls.filter((call) => call.model === LLM_MODEL).length, 0);
+  assert.equal(salary.aiCalls.filter((call) => !isClef(call.model)).length, 0);
 
   const unknown = await chatWith('What is his blood type?', triageAi({ intent: 'personal', answerable: 0.05 }));
   assert.deepEqual(unknown.json, { reply: '', action: 'handoff', intent: 'personal' });
-  assert.equal(unknown.aiCalls.filter((call) => call.model === LLM_MODEL).length, 0);
+  assert.equal(unknown.aiCalls.filter((call) => !isClef(call.model)).length, 0);
 
   const clefState = unknown.aiCalls.find((call) => isClef(call.model)).payload.state;
   assert.equal(clefState.knowledgeBase, 'KB FACTS');
@@ -2355,7 +2649,7 @@ test('clef-probe reports which model id answered, and the revision', async () =>
     freshWorker: true,
     aiImpl: (model) => ({ answers: { urgent: { type: 'noul', noul: 0.81 } } })
   });
-  assert.deepEqual(ok.json, { revision: '2026-10-03-clef-3', ok: true, model: '@cf/cloudflare/clef-flash', reason: '', urgent: 0.81 });
+  assert.deepEqual(ok.json, { revision: WORKER_REVISION, ok: true, model: '@cf/cloudflare/clef-flash', reason: '', urgent: 0.81 });
 
   const down = await callWorker({ mode: 'clef-probe' }, {
     freshWorker: true,
@@ -2366,7 +2660,19 @@ test('clef-probe reports which model id answered, and the revision', async () =>
   assert.match(down.json.reason, /^clef-run-failed:/);
 });
 
-/* ---------------- gpt-oss-20b: the text model ---------------- */
+/* ---------------- gpt-oss: the text model ---------------- */
+
+/* A chat bubble shows text as it is, so a table or a list comes out as raw marks. */
+test('the chat prompt asks for plain sentences, and for every project a question covers', async () => {
+  const result = await chatWith('Which projects used Flutter?', triageAi({ intent: 'skills', answerable: 0.9 }));
+  const { messages } = result.aiCalls.find((call) => !isClef(call.model)).payload;
+
+  assert.equal(messages[0].role, 'system');
+  assert.match(messages[0].content, /plain sentences/i);
+  assert.match(messages[0].content, /no Markdown, no tables, no bullet points/i);
+  assert.match(messages[0].content, /index of projects and name every one it lists/i);
+  assert.ok(messages[0].content.includes('KB FACTS'), 'the prompt carries the knowledge base with that index');
+});
 
 test('chat reads gpt-oss answers in every shape the runtime returns, and never relays its reasoning', async () => {
   const shapes = [
@@ -2458,9 +2764,9 @@ test('text-probe reports the model, the response shape and the fixed reply, neve
   });
   assert.equal(ok.status, 200);
   assert.deepEqual(ok.json, {
-    revision: '2026-10-03-clef-3',
+    revision: WORKER_REVISION,
     ok: true,
-    model: '@cf/openai/gpt-oss-20b',
+    model: LLM_MODEL,
     effort: 'low',
     shape: ['id', 'choices', 'usage'],
     reply: 'ready',

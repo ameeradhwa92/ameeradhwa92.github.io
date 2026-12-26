@@ -4,22 +4,21 @@ Vendored parser assets for recruiter-side JD extraction:
 - `pdfjs/pdf.worker.min.mjs`
 - `jszip/jszip.min.js`
 
-Vendored renderer for the route globe (`assets/js/route-globe.js`):
+Vendored renderer for the 3D shelf (`assets/js/shelf-3d.js`):
 
 - `three/three.module.min.js` — the ESM entry; it imports `./three.core.min.js`
   relatively, so the two files must stay side by side.
 - `three/three.core.min.js`
+- `three/addons/RoundedBoxGeometry.js` — the soft edges of the boxes and cartons.
 
-Vendored animation library for the page choreography (`assets/js/motion.js`) and the
-RetailAIM IR showcase (`assets/js/ir-showcase.js`):
+Vendored animation library (`assets/js/shop.js`, `demos.js` and `motion.js`):
 
-- `gsap/gsap.min.js` — the core; its UMD build sets `window.gsap`.
-- `gsap/ScrollTrigger.min.js`, `gsap/SplitText.min.js` — plugins, registered by `motion.js`.
+- `gsap/gsap.min.js` — the core; its UMD build sets `window.gsap`. No plugins are used.
 
-  Plain classic `<script defer>` tags, loaded after `route-globe.js` and before `motion.js`.
-  Like three.js they are pinned by path, not by `?v=`: a version bump replaces the files and
-  this README. Both consumer scripts treat a missing `window.gsap` as "no motion" and leave
-  the page in its static, fully visible state.
+  A plain classic `<script defer>` tag, loaded before the scripts that use it. Like three.js
+  it is pinned by path, not by `?v=`: a version bump replaces the file and this README. Its
+  consumers treat a missing `window.gsap` as "no motion": the page shows the flat shelf and
+  stays complete.
 
 Vendored on-device model runtime for AIMeer's Private mode (`assets/js/aimeer-local-worker.js`):
 
@@ -40,8 +39,7 @@ Vendored on-device model runtime for AIMeer's Private mode (`assets/js/aimeer-lo
 
 Pinned versions:
 
-- GSAP `3.15.0` — `dist/gsap.min.js`, `dist/ScrollTrigger.min.js` and `dist/SplitText.min.js`
-  copied unmodified from the npm tarball `gsap-3.15.0.tgz`
+- GSAP `3.15.0` — `dist/gsap.min.js` copied unmodified from the npm tarball `gsap-3.15.0.tgz`
   (sha512 `dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A==`).
 
 - Transformers.js `4.3.0` — `dist/transformers.min.js` copied unmodified from the npm tarball
@@ -63,18 +61,14 @@ Pinned versions:
 - three.js `0.185.1` (r185) — `build/three.module.min.js` and `build/three.core.min.js`
   copied unmodified from the npm tarball `three-0.185.1.tgz`
   (sha512 `5aojFCXKwnjBRZvUnt3WFfEcvUJgkN5LlijRFN95hMy8WVkG4I0QNcJE+OuWvuJ0bOdStrbfXn0pkd6/QyiAlg==`).
-  The fat-line addon is vendored alongside, unmodified, from the same tarball's
-  `examples/jsm/lines/`:
+  `RoundedBoxGeometry.js` is vendored alongside, unmodified, from the same tarball's
+  `examples/jsm/geometries/`.
 
-  - `three/lines/Line2.js`, `three/lines/LineSegments2.js`, `three/lines/LineGeometry.js`,
-    `three/lines/LineSegmentsGeometry.js`, `three/lines/LineMaterial.js`
-
-  They import the bare specifier `three`, which `index.html` resolves with an inline
-  `<script type="importmap">` to `./assets/vendor/three/three.module.min.js` — the exact
-  URL `route-globe.js` imports itself, so only one copy of three.js ever loads. Do not
-  add `?v=` to either side of that mapping. `OrbitControls` and the other addons are
-  still deliberately not vendored; the globe's drag-to-orbit is a small additive offset
-  in `route-globe-core.js`.
+  It and `shelf-3d.js` import the bare specifier `three`, which `index.html` resolves with an
+  inline `<script type="importmap">` to `./assets/vendor/three/three.module.min.js`, so only
+  one copy of three.js ever loads. Do not add `?v=` to either side of that mapping. The other
+  addons are deliberately not vendored: turning a pack by dragging is a few lines in
+  `shelf-3d.js`.
 
 Upstream license notices recorded from the distributed files:
 
@@ -128,8 +122,7 @@ GSAP
  */
 ```
 
-GSAP's standard license is the "no charge" license (all plugins, including SplitText, free
-for commercial and personal use since 3.13): https://gsap.com/standard-license.
+GSAP's standard license is the "no charge" license: https://gsap.com/standard-license.
 
 ```text
 three.js

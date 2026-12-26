@@ -22,6 +22,9 @@ Cloudflare dashboard — see Rollout).
 > pass's own evidence first, reported as low confidence with no probability, so the card shows
 > no confidence bar. The first live report had Clef call "Python FastAPI" a gap at 0.25 while
 > the profile lists FastAPI. The `jdReasonStatusClef` copy (EN/MS) says unsure calls fall back.
+>
+> **2026-12-26.** `2026-12-26-oss120-1`: the text model is **gpt-oss-120b**, and a confident gap on
+> something the keyword pass proved from published work gives way too (`provenByKeywords`).
 
 ## Why
 

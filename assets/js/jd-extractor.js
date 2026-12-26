@@ -19,6 +19,22 @@
     "required": "Required Skills",
     "requirements": "Required Skills",
     "requirement": "Required Skills",
+    "requirment": "Required Skills",
+    "what you need to have": "Required Skills",
+    "what you should have": "Required Skills",
+    "personal attributes": "Required Skills",
+    "syarat lantikan": "Required Skills",
+    "syarat syarat kelayakan": "Required Skills",
+    "syarat syarat lantikan": "Required Skills",
+    "what would be great to have": "Preferred Skills",
+    "great to have": "Preferred Skills",
+    "seniority level": "Administrative",
+    "employment type": "Administrative",
+    "job function": "Administrative",
+    "industries": "Administrative",
+    "equal opportunity": "Company Context",
+    "equal opportunities": "Company Context",
+    "equal opportunity employer": "Company Context",
     "must have": "Required Skills",
     "must haves": "Required Skills",
     "qualifications": "Required Skills",
@@ -29,6 +45,73 @@
     "who you are": "Required Skills",
     "about you": "Required Skills",
     "skills and experience": "Required Skills",
+    "what we need": "Required Skills",
+    "what you need": "Required Skills",
+    "what you will need": "Required Skills",
+    "what you'll need": "Required Skills",
+    "what do you need": "Required Skills",
+    "what we expect": "Required Skills",
+    "what you bring": "Required Skills",
+    "what you will bring": "Required Skills",
+    "what you'll bring": "Required Skills",
+    "you bring": "Required Skills",
+    "you have": "Required Skills",
+    "you will have": "Required Skills",
+    "you'll have": "Required Skills",
+    "you should have": "Required Skills",
+    "you must have": "Required Skills",
+    "your profile": "Required Skills",
+    "candidate profile": "Required Skills",
+    "your background": "Required Skills",
+    "your skills": "Required Skills",
+    "skills": "Required Skills",
+    "key skills": "Required Skills",
+    "core skills": "Required Skills",
+    "technical skills": "Required Skills",
+    "skills required": "Required Skills",
+    "skills and qualifications": "Required Skills",
+    "qualifications and skills": "Required Skills",
+    "qualifications and experience": "Required Skills",
+    "experience and qualifications": "Required Skills",
+    "experience and skills": "Required Skills",
+    "requirements and qualifications": "Required Skills",
+    "qualifications and requirements": "Required Skills",
+    "job requirements": "Required Skills",
+    "role requirements": "Required Skills",
+    "position requirements": "Required Skills",
+    "key requirements": "Required Skills",
+    "general requirements": "Required Skills",
+    "technical requirements": "Required Skills",
+    "minimum requirements": "Required Skills",
+    "job specification": "Required Skills",
+    "job specifications": "Required Skills",
+    "essential": "Required Skills",
+    "essential skills": "Required Skills",
+    "essential requirements": "Required Skills",
+    "must have skills": "Required Skills",
+    "mandatory": "Required Skills",
+    "mandatory skills": "Required Skills",
+    "mandatory requirements": "Required Skills",
+    "ideal candidate": "Required Skills",
+    "the ideal candidate": "Required Skills",
+    "we are looking for": "Required Skills",
+    "we're looking for": "Required Skills",
+    "who we are looking for": "Required Skills",
+    "who we're looking for": "Required Skills",
+    "keperluan": "Required Skills",
+    "keperluan jawatan": "Required Skills",
+    "kelayakan": "Required Skills",
+    "kelayakan minimum": "Required Skills",
+    "syarat": "Required Skills",
+    "syarat kelayakan": "Required Skills",
+    "kemahiran": "Required Skills",
+    "kemahiran diperlukan": "Required Skills",
+    "kemahiran yang diperlukan": "Required Skills",
+    "keperluan dan kelayakan": "Required Skills",
+    "kelayakan dan keperluan": "Required Skills",
+    "kelayakan dan pengalaman": "Required Skills",
+    "kelayakan dan kemahiran": "Required Skills",
+    "kemahiran dan pengalaman": "Required Skills",
     "preferred skills": "Preferred Skills",
     "preferred qualifications": "Preferred Skills",
     "preferred": "Preferred Skills",
@@ -39,11 +122,32 @@
     "bonus points": "Preferred Skills",
     "desirable": "Preferred Skills",
     "advantageous": "Preferred Skills",
+    "preferred experience": "Preferred Skills",
+    "nice to have skills": "Preferred Skills",
+    "good to have skills": "Preferred Skills",
+    "desired": "Preferred Skills",
+    "desired skills": "Preferred Skills",
+    "desirable skills": "Preferred Skills",
+    "bonus skills": "Preferred Skills",
+    "optional": "Preferred Skills",
+    "a plus": "Preferred Skills",
+    "pluses": "Preferred Skills",
+    "plus points": "Preferred Skills",
+    "would be a plus": "Preferred Skills",
+    "it would be a plus": "Preferred Skills",
+    "advantage": "Preferred Skills",
+    "advantages": "Preferred Skills",
+    "an advantage": "Preferred Skills",
+    "added advantage": "Preferred Skills",
+    "added advantages": "Preferred Skills",
+    "kelebihan": "Preferred Skills",
+    "kelebihan tambahan": "Preferred Skills",
     "employer questions": "Administrative",
     "application questions": "Administrative",
     "your application will include the following questions": "Administrative",
     "responsibilities": "Responsibilities",
     "responsibility": "Responsibilities",
+    "responsibilty": "Responsibilities",
     "key responsibilities": "Responsibilities",
     "duties": "Responsibilities",
     "the role": "Responsibilities",
@@ -54,8 +158,33 @@
     "what you will do": "Responsibilities",
     "what you'll do": "Responsibilities",
     "day to day": "Responsibilities",
+    "job description": "Responsibilities",
+    "job responsibilities": "Responsibilities",
+    "main responsibilities": "Responsibilities",
+    "primary responsibilities": "Responsibilities",
+    "your responsibilities": "Responsibilities",
+    "roles and responsibilities": "Responsibilities",
+    "role and responsibilities": "Responsibilities",
+    "duties and responsibilities": "Responsibilities",
+    "job duties": "Responsibilities",
+    "scope of work": "Responsibilities",
+    "job scope": "Responsibilities",
+    "job summary": "Responsibilities",
+    "role overview": "Responsibilities",
+    "role summary": "Responsibilities",
+    "position summary": "Responsibilities",
+    "about the job": "Responsibilities",
+    "about this role": "Responsibilities",
+    "tanggungjawab": "Responsibilities",
+    "tugas dan tanggungjawab": "Responsibilities",
+    "peranan dan tanggungjawab": "Responsibilities",
+    "skop kerja": "Responsibilities",
+    "skop tugas": "Responsibilities",
+    "huraian kerja": "Responsibilities",
     "how we work": "Company Context",
     "about us": "Company Context",
+    "apa yang kami tawarkan": "Company Context",
+    "kami tawarkan": "Company Context",
     "who we are": "Company Context",
     "our team": "Company Context",
     "our culture": "Company Context",
@@ -66,6 +195,29 @@
     "hiring process": "Company Context",
     "interview process": "Company Context",
     "how to apply": "Company Context",
+    "about the company": "Company Context",
+    "about our company": "Company Context",
+    "company overview": "Company Context",
+    "company description": "Company Context",
+    "company profile": "Company Context",
+    "company background": "Company Context",
+    "why us": "Company Context",
+    "why work with us": "Company Context",
+    "what you will get": "Company Context",
+    "what you'll get": "Company Context",
+    "what you get": "Company Context",
+    "what's in it for you": "Company Context",
+    "we offer": "Company Context",
+    "compensation and benefits": "Company Context",
+    "benefits and perks": "Company Context",
+    "perks and benefits": "Company Context",
+    "our values": "Company Context",
+    "our mission": "Company Context",
+    "tentang kami": "Company Context",
+    "tentang syarikat": "Company Context",
+    "mengenai kami": "Company Context",
+    "manfaat": "Company Context",
+    "faedah": "Company Context",
     /* "Tech Stack" is deliberately its own value rather than "Required Skills": a stack list names
        the technologies in play but usually disclaims that all of them are required ("You do not
        need prior experience with every technology listed above"). The matcher does not harvest
@@ -78,7 +230,9 @@
     "our stack": "Tech Stack",
     "technologies": "Tech Stack",
     "years of experience": "Years of Experience",
-    "experience": "Years of Experience"
+    "experience": "Years of Experience",
+    "pengalaman": "Years of Experience",
+    "pengalaman kerja": "Years of Experience"
   };
   var ALIAS_RULES = [
     { canonical: "ASP.NET Core", patterns: [/\basp\.?\s*net(?:\s*core)?\b/i, /\b\.net\b/i] },
@@ -342,17 +496,48 @@
       .replace(/\n{3,}/g, "\n\n");
   }
 
-  /* Postings decorate headings in ways that carry no meaning: a trailing qualifier ("Tech stack
-     (high level)"), a leading numeral or bullet ("2. Requirements"), internal hyphens
-     ("Nice-to-haves"), or a trailing colon/dash. Strip all of it so HEADING_ALIASES can hold one
-     plain wording per heading instead of a row per decoration. Hyphens become spaces rather than
-     being deleted so "Nice-to-have" and "Nice to have" collapse to the same key. */
-  function getHeadingKey(line) {
+  var NUMBER_WORDS = {
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9, sepuluh: 10
+  };
+
+  /* "at least three (3) years", "between 3 and 5 years" and "3 or more years" become the one way of writing
+     a duration that the pattern for years reads: "3 years", "3-5 years", "3+ years". */
+  function normalizeDurations(text) {
+    var number = "(\\d+(?:\\.\\d+)?|" + Object.keys(NUMBER_WORDS).join("|") + ")(?:\\s*\\(\\s*\\w+\\s*\\))?";
+    var duration = new RegExp("\\b(?:(between|antara)\\s+)?" + number + "\\s*(\\+|plus|or more|atau lebih)?\\s*" +
+      "(?:(-|to|and|hingga|dan)\\s*" + number + "\\s*\\+?\\s*)?(?=(?:years?|yrs?|tahun)\\b)", "gi");
+    function digits(word) { return NUMBER_WORDS[word.toLowerCase()] || word; }
+    return text.replace(duration, function (all, between, low, more, joiner, high) {
+      if (!high) return digits(low) + (more ? "+" : "") + " ";
+      /* "C# 7 and 5 years" is not a range */
+      if (/^(?:and|dan)$/i.test(joiner) && !between) return all;
+      return digits(low) + "-" + digits(high) + " ";
+    });
+  }
+
+  /* What stands around a heading and carries no meaning: Markdown marks, WhatsApp's *bold*, square
+     brackets, an emoji in front. */
+  function withoutMarks(line) {
     return String(line || "")
+      .replace(/^\s*#+\s*|\*\*|__/g, "")
+      .replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u, "")
+      .replace(/^[*_[](?=\S)|[*_\]](?=\s*:?\s*$)/g, "")
+      .trim();
+  }
+
+  /* Postings also decorate headings with a trailing qualifier ("Tech stack (high level)"), a leading
+     numeral or bullet ("2. Requirements"), "&" or "/" for "and", internal hyphens ("Nice-to-haves"), or a
+     trailing colon/dash. Strip all of it so HEADING_ALIASES can hold one plain wording per heading
+     instead of a row per decoration. Hyphens become spaces rather than being deleted so "Nice-to-have"
+     and "Nice to have" collapse to the same key. */
+  function getHeadingKey(line) {
+    return withoutMarks(line)
       .toLowerCase()
-      .replace(/^[\s\-*\u2022]*\d+[.)]?\s+/, "")
-      .replace(/\s*\([^()]*\)\s*$/, "")
-      .replace(/[:\-\u2013\u2014]+$/g, "")
+      .replace(/^[\s\-*\u2022]*\d+[.)]?\s+(?!(?:years?|yrs?|tahun)\b)/, "")
+      .replace(/\s*\([^()]*\)\s*:?\s*$/, "")
+      .replace(/[:?!\-\u2013\u2014]+$/g, "")
+      .replace(/\s*[&/]\s*/g, " and ")
       .replace(/[\-\u2013\u2014]+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
@@ -364,17 +549,44 @@
     return "neutral";
   }
 
-  function resolveHeading(line) {
-    var trimmed = String(line || "").trim();
-    if (!trimmed) return null;
-    var direct = HEADING_ALIASES[getHeadingKey(trimmed)];
-    if (direct) return { heading: direct, remainder: "" };
-    var inline = trimmed.match(/^([A-Za-z][A-Za-z0-9\s+.#/&-]{1,40}?):\s*(.+)$/);
-    if (inline) {
-      var mapped = HEADING_ALIASES[getHeadingKey(inline[1])];
-      if (mapped) return { heading: mapped, remainder: inline[2].trim() };
+  function headingFor(text) {
+    function known(wording) {
+      return Object.prototype.hasOwnProperty.call(HEADING_ALIASES, wording) ? HEADING_ALIASES[wording] : null;
     }
-    return null;
+    /* "Qualification" is written for "Qualifications" */
+    function either(wording) { return known(wording) || known(wording + "s"); }
+
+    var key = getHeadingKey(text);
+    /* "&" was read as "and"; in a Malay heading it stands for "dan" */
+    var whole = either(key) || either(key.replace(/ and /g, " dan "));
+    if (whole) return whole;
+    /* "Why Acme?" */
+    if (/^why (?!you\b)[a-z0-9 ]{2,30}$/.test(key) && /\?\s*$|^\S+ \S+$/.test(withoutMarks(text))) return "Company Context";
+    /* "Requirements and skills": two headings the table knows. What mixes duties with requirements is read
+       as duties, whose lines name skills but are no requirements themselves. */
+    var parts = key.split(/ and | dan /).map(either);
+    if (parts.length < 2 || parts.indexOf(null) !== -1) return null;
+    return parts.indexOf("Responsibilities") !== -1 ? "Responsibilities" : parts[0];
+  }
+
+  function resolveHeading(line) {
+    var text = withoutMarks(line);
+    if (!text) return null;
+    var direct = headingFor(text);
+    if (direct) return { heading: direct, remainder: "" };
+    var inline = text.match(/^([A-Za-z][A-Za-z0-9\s+.#/&'-]{1,40}?):[*_]*\s*(.+)$/);
+    var mapped = inline && headingFor(inline[1]);
+    return mapped ? { heading: mapped, remainder: inline[2].trim() } : null;
+  }
+
+  /* A heading this table does not know, met inside "About us" or an application form. The matcher skips
+     those sections whole, so without a break here everything under the unknown heading, usually the
+     requirements, would be skipped with them. Only a short line counts that ends in a colon, or that is
+     marked as a heading or set in bold. */
+  function isUnknownHeadingAfterSkipped(line, section) {
+    if (!section || (section.heading !== "Company Context" && section.heading !== "Administrative")) return false;
+    var text = withoutMarks(line);
+    return /^[^.!?]{3,60}$/.test(text) && (/:$/.test(text) || /^#+\s|^(\*\*|__|\*)\S.*\S\1$/.test(line));
   }
 
   function detectStrength(line, fallbackStrength) {
@@ -404,10 +616,11 @@
         }
       }
     }
-    var yearsPattern = /(?:\(\s*)?\b(\d+)\s*(\+|plus)?\s*\)?\s+years?\b/gi;
+    /* keep equal to YEARS_PATTERN in jd-matcher.js */
+    var yearsPattern = /(?:\(\s*)?\b(\d+(?:\.\d+)?)\s*(\+|plus)?\s*\)?\s*(?:(?:-|to|hingga)\s*\d+(?:\.\d+)?\s*\+?\s*)?(?:\([a-z]+\)\s*)?(?:years?|yrs?|tahun)\b(?!\s+(?:ago|old|contract|bond|lalu|lepas|kontrak)\b)/gi;
     var years;
     while ((years = yearsPattern.exec(line)) !== null) {
-      var yearTerm = years[1] + (years[2] ? "+ years" : " years");
+      var yearTerm = years[1] + (years[2] ? "+ years" : years[1] === "1" ? " year" : " years");
       var yearStrength = detectStrength(line, fallbackStrength);
       var yearKey = ["years", yearTerm, sectionHeading || "", yearStrength].join("|");
       if (!dedupe[yearKey]) {
@@ -425,7 +638,7 @@
   function normalize(text) {
     var warnings = [];
     var rawText = String(text || "");
-    var normalizedText = normalizePunctuation(decodeEntities(rawText)).replace(/\r\n?/g, "\n");
+    var normalizedText = normalizeDurations(normalizePunctuation(decodeEntities(rawText)).replace(/\r\n?/g, "\n"));
     var lines = normalizedText.split("\n");
     var sections = [];
     var current = null;
@@ -442,7 +655,8 @@
 
     for (var index = 0; index < lines.length; index += 1) {
       var line = lines[index].replace(/\s+/g, " ").trim();
-      if (!line) continue;
+      /* the buttons of a job site, copied along */
+      if (!line || /^(?:(?:show|see|read) (?:more|less)|easy apply|apply now|quick apply|save|share|report this job|be an early applicant)$/i.test(line)) continue;
       var heading = resolveHeading(line);
       if (heading) {
         recognizedHeading = true;
@@ -457,6 +671,10 @@
           normalizeAlias(heading.remainder, current.strength, current.heading, terms, dedupe);
         }
         continue;
+      }
+      if (isUnknownHeadingAfterSkipped(line, current)) {
+        pushCurrent();
+        current = null;
       }
       if (!current) {
         current = { heading: null, strength: "neutral", lines: [] };

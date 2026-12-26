@@ -1,5 +1,5 @@
 {
-  "profileVersion": "2026-07-26",
+  "profileVersion": "2026-12-27",
   "noticePeriod": {
     "valueMonths": 3,
     "text": "Stated contractual notice period: three months after confirmation.",
@@ -10,7 +10,7 @@
     "asOf": "2026-07-26",
     "evidenceType": "public-career-history",
     "evidence": [
-      "Published career history verifies 12+ years of professional software delivery across MyEMRO, TRM Nett Systems, NCS Global Technology, and RetailAIM Malaysia.",
+      "More than 12 years of professional software work, at MyEMRO, TRM Nett Systems, NCS Global Technology and RetailAIM Malaysia.",
       "Overlapping August 2023 intervals are merged and counted once."
     ],
     "intervals": [
@@ -89,7 +89,7 @@
     {
       "qualification": "Bachelor of Information Technology (Hons.) Intelligent Systems Engineering",
       "institution": "UiTM Shah Alam",
-      "completed": "2016-04",
+      "completed": "2016-03",
       "cgpa": 2.79,
       "evidenceType": "academic-document",
       "subjects": [
@@ -130,9 +130,33 @@
         "dot net"
       ],
       "evidence": [
-        "RetailAIM Plus",
-        "RetailAIM Plus BackOffice",
-        "Abbott CRM Platform"
+        "Abbott CRM Platform",
+        "RetailAIM Plus"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "ASP.NET MVC",
+      "aliases": [
+        "asp.net mvc",
+        "asp.net core mvc",
+        "mvc"
+      ],
+      "evidence": [
+        "RetailAIM Plus"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "ASP.NET Web Forms",
+      "aliases": [
+        "asp.net web forms",
+        "asp.net webforms",
+        "web forms",
+        "webforms"
+      ],
+      "evidence": [
+        "RetailAIM BackOffice & QuickView"
       ],
       "evidenceType": "professional"
     },
@@ -157,20 +181,52 @@
         "ef core"
       ],
       "evidence": [
+        "RetailAIM Plus"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "LINQ",
+      "aliases": [
+        "linq"
+      ],
+      "evidence": [
         "RetailAIM Plus",
         "RetailAIM BackOffice & QuickView"
       ],
       "evidenceType": "professional"
     },
     {
-      "name": "Python FastAPI",
+      "name": "Python",
       "aliases": [
         "python",
+        "python 3"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition",
+        "RetailAIM Plus BackOffice"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "FastAPI",
+      "aliases": [
         "fastapi",
         "python fastapi"
       ],
       "evidence": [
+        "RetailAIM shelf image recognition",
         "RetailAIM Plus BackOffice"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "Rust",
+      "aliases": [
+        "rust"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
       ],
       "evidenceType": "professional"
     },
@@ -191,24 +247,30 @@
         "php"
       ],
       "evidence": [
-        "Bus Ticketing System",
-        "ClinicPlus",
-        "Contractor4U"
+        "SPAN eCLAPS",
+        "Bus Ticketing System"
       ],
       "evidenceRecords": [
         {
+          "name": "SPAN eCLAPS",
+          "evidenceType": "professional"
+        },
+        {
           "name": "Bus Ticketing System",
           "evidenceType": "academic"
-        },
-        {
-          "name": "ClinicPlus",
-          "evidenceType": "professional"
-        },
-        {
-          "name": "Contractor4U",
-          "evidenceType": "professional"
         }
       ]
+    },
+    {
+      "name": "VB.NET",
+      "aliases": [
+        "vb.net",
+        "visual basic"
+      ],
+      "evidence": [
+        "LPPEH board system"
+      ],
+      "evidenceType": "professional"
     },
     {
       "name": "React",
@@ -230,8 +292,62 @@
         "ts"
       ],
       "evidence": [
+        "RetailAIM shelf image recognition",
+        "Abbott CRM Platform",
+        "RetailAIM Plus BackOffice"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "JavaScript",
+      "aliases": [
+        "javascript",
+        "ecmascript",
+        "es6"
+      ],
+      "evidence": [
+        "Abbott CRM Platform",
         "RetailAIM Plus BackOffice",
-        "Abbott CRM Platform"
+        "RetailAIM Plus"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "HTML and CSS",
+      "aliases": [
+        "html",
+        "html5",
+        "css",
+        "css3",
+        "html/css"
+      ],
+      "evidence": [
+        "Abbott CRM Platform",
+        "RetailAIM Plus",
+        "RetailAIM Plus BackOffice"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "jQuery",
+      "aliases": [
+        "jquery",
+        "ajax"
+      ],
+      "evidence": [
+        "RetailAIM Plus",
+        "RetailAIM BackOffice & QuickView"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "Bootstrap",
+      "aliases": [
+        "bootstrap"
+      ],
+      "evidence": [
+        "RetailAIM Plus",
+        "RetailAIM BackOffice & QuickView"
       ],
       "evidenceType": "professional"
     },
@@ -292,6 +408,39 @@
       "evidenceType": "professional"
     },
     {
+      "name": "Progressive web apps",
+      "aliases": [
+        "pwa",
+        "progressive web app",
+        "progressive web apps"
+      ],
+      "evidence": [
+        "Abbott CRM Platform"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "htmx",
+      "aliases": [
+        "htmx"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "Svelte",
+      "aliases": [
+        "svelte",
+        "sveltekit"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
+      ],
+      "evidenceType": "professional"
+    },
+    {
       "name": "GSAP",
       "aliases": [
         "gsap",
@@ -334,9 +483,46 @@
         "ms sql server"
       ],
       "evidence": [
-        "RetailAIM Plus",
         "RetailAIM BackOffice & QuickView",
-        "Promoter Payment System"
+        "Promoter Payment System",
+        "LPPEH board system"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "Stored procedures",
+      "aliases": [
+        "stored procedures",
+        "stored procedure",
+        "t-sql",
+        "tsql",
+        "transact-sql"
+      ],
+      "evidence": [
+        "RetailAIM BackOffice & QuickView"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "Crystal Reports",
+      "aliases": [
+        "crystal reports",
+        "crystal report"
+      ],
+      "evidence": [
+        "ClinicPlus"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "RDLC reports",
+      "aliases": [
+        "rdlc",
+        "rdlc reports",
+        "report viewer"
+      ],
+      "evidence": [
+        "RetailAIM BackOffice & QuickView"
       ],
       "evidenceType": "professional"
     },
@@ -347,7 +533,19 @@
         "azure sql database"
       ],
       "evidence": [
+        "Abbott CRM Platform",
         "RetailAIM Plus BackOffice"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "PostgreSQL",
+      "aliases": [
+        "postgresql",
+        "postgres"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
       ],
       "evidenceType": "professional"
     },
@@ -358,7 +556,8 @@
         "my sql"
       ],
       "evidence": [
-        "TRM delivery systems"
+        "MyEMRO aircraft maintenance system",
+        "Systems at TRM Nett Systems"
       ],
       "evidenceType": "professional"
     },
@@ -368,7 +567,7 @@
         "sqlite"
       ],
       "evidence": [
-        "Mobile application projects"
+        "Mobile app projects"
       ],
       "evidenceType": "professional"
     },
@@ -382,9 +581,9 @@
         "cicd"
       ],
       "evidence": [
+        "Abbott CRM Platform",
         "RetailAIM Plus",
-        "RetailAIM Plus BackOffice",
-        "Abbott CRM Platform"
+        "RetailAIM Plus BackOffice"
       ],
       "evidenceType": "professional"
     },
@@ -395,8 +594,8 @@
         "app service"
       ],
       "evidence": [
-        "RetailAIM production deployments",
-        "Abbott CRM Platform"
+        "Abbott CRM Platform",
+        "RetailAIM Plus"
       ],
       "evidenceType": "professional"
     },
@@ -415,6 +614,16 @@
       "evidenceType": "professional"
     },
     {
+      "name": "GitHub Actions",
+      "aliases": [
+        "github actions"
+      ],
+      "evidence": [
+        "SIRIM Check Your Label"
+      ],
+      "evidenceType": "professional"
+    },
+    {
       "name": "Git",
       "aliases": [
         "git",
@@ -422,8 +631,8 @@
         "bitbucket"
       ],
       "evidence": [
-        "TRM Nett Systems process improvement",
-        "RetailAIM Azure DevOps workflow"
+        "Introduced at TRM Nett Systems",
+        "Daily work at RetailAIM"
       ],
       "evidenceType": "professional"
     },
@@ -435,10 +644,24 @@
         "flutter/dart"
       ],
       "evidence": [
-        "Senai Airport City FZ",
-        "SIRIM Check Your Label"
+        "SIRIM Check Your Label",
+        "Senai Airport City FZ"
       ],
       "evidenceType": "professional"
+    },
+    {
+      "name": "App store releases",
+      "aliases": [
+        "app store",
+        "google play",
+        "play store"
+      ],
+      "evidence": [
+        "SIRIM Check Your Label",
+        "Service 73"
+      ],
+      "evidenceType": "professional",
+      "category": "mobile"
     },
     {
       "name": "Android",
@@ -488,6 +711,16 @@
       "evidenceType": "professional"
     },
     {
+      "name": "JUnit",
+      "aliases": [
+        "junit"
+      ],
+      "evidence": [
+        "Motorola Public Safety Platform"
+      ],
+      "evidenceType": "professional"
+    },
+    {
       "name": "iOS",
       "aliases": [
         "ios",
@@ -495,7 +728,7 @@
         "ipad"
       ],
       "evidence": [
-        "Motorola Public Safety Platform",
+        "SIRIM Check Your Label",
         "LPPEH BIS mobile app",
         "Service 73"
       ],
@@ -507,7 +740,7 @@
         "swift"
       ],
       "evidence": [
-        "TRM mobile delivery work"
+        "iPhone app work at TRM Nett Systems"
       ],
       "evidenceType": "professional"
     },
@@ -518,7 +751,7 @@
         "ionic framework"
       ],
       "evidence": [
-        "TRM mobile delivery work"
+        "Mobile app work at TRM Nett Systems"
       ],
       "evidenceType": "professional"
     },
@@ -526,10 +759,11 @@
       "name": "Ruby on Rails",
       "aliases": [
         "ruby on rails",
-        "rails"
+        "rails",
+        "ruby"
       ],
       "evidence": [
-        "Aircraft MRO scheduling system"
+        "MyEMRO aircraft maintenance system"
       ],
       "evidenceType": "professional"
     },
@@ -538,12 +772,19 @@
       "aliases": [
         "rest",
         "rest api",
-        "restful api"
+        "rest apis",
+        "restful",
+        "restful api",
+        "restful apis",
+        "web api",
+        "web apis",
+        "api development",
+        "api integration"
       ],
       "evidence": [
-        "RetailAIM integrations",
         "Abbott CRM Platform",
-        "TRM delivery systems"
+        "RetailAIM Plus BackOffice",
+        "RetailAIM shelf image recognition"
       ],
       "evidenceType": "professional"
     },
@@ -554,8 +795,8 @@
         "soap api"
       ],
       "evidence": [
-        "RetailAIM mobile integration",
-        "TRM delivery systems"
+        "RetailAIM BackOffice & QuickView",
+        "SIRIM Check Your Label"
       ],
       "evidenceType": "professional"
     },
@@ -577,7 +818,7 @@
         "sap"
       ],
       "evidence": [
-        "RetailAIM integration work"
+        "Integration work at RetailAIM"
       ],
       "evidenceType": "professional"
     },
@@ -588,13 +829,17 @@
         "autocount erp"
       ],
       "evidence": [
-        "RetailAIM integration work"
+        "Integration work at RetailAIM"
       ],
       "evidenceType": "professional"
     },
     {
       "name": "Payment Gateway Integration",
       "aliases": [
+        "payment gateway",
+        "payment gateways",
+        "payment integration",
+        "online payments",
         "ipay88",
         "senangpay",
         "eghl",
@@ -603,7 +848,7 @@
       "evidence": [
         "SPAN eCLAPS",
         "MARii EEV Label",
-        "TRM delivery systems"
+        "Systems at TRM Nett Systems"
       ],
       "evidenceType": "professional"
     },
@@ -646,58 +891,310 @@
       "evidenceType": "academic"
     },
     {
+      "name": "Computer vision",
+      "aliases": [
+        "computer vision",
+        "image recognition",
+        "object detection",
+        "image processing"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition",
+        "Mobile Road Tax Sticker Recognizer"
+      ],
+      "evidenceRecords": [
+        {
+          "name": "RetailAIM shelf image recognition",
+          "evidenceType": "professional"
+        },
+        {
+          "name": "Mobile Road Tax Sticker Recognizer",
+          "evidenceType": "academic"
+        }
+      ],
+      "category": "coreTechnologies"
+    },
+    {
+      "name": "ONNX Runtime",
+      "aliases": [
+        "onnx",
+        "onnx runtime",
+        "onnx runtime web"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "WebGPU",
+      "aliases": [
+        "webgpu"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "Machine learning",
+      "aliases": [
+        "machine learning",
+        "neural networks",
+        "deep learning",
+        "ai/ml"
+      ],
+      "evidence": [
+        "Neural networks and data mining, in the Intelligent Systems Engineering degree"
+      ],
+      "evidenceType": "academic",
+      "category": "coreTechnologies"
+    },
+    {
       "name": "Agile",
-      "aliases": ["agile", "agile methodologies", "agile environment", "scrum", "iterative delivery"],
-      "evidence": ["Ameer reports that the current company practices Agile methodology."],
+      "aliases": [
+        "agile",
+        "agile methodologies",
+        "agile environment",
+        "scrum",
+        "iterative delivery"
+      ],
+      "evidence": [
+        "The team at RetailAIM works in Agile"
+      ],
       "evidenceType": "user-provided",
       "category": "professionalExperience"
     },
     {
       "name": "AI-assisted development",
-      "aliases": ["ai-assisted coding", "genai-assisted coding", "genai-assisted development", "ai tools", "claude code", "codex", "github copilot", "cursor", "gemini cli"],
-      "evidence": ["Ameer reports using Claude Code and Codex extensively for the GitHub Pages portfolio, Abbott CRM and React BackOffice work."],
+      "aliases": [
+        "ai-assisted coding",
+        "genai-assisted coding",
+        "genai-assisted development",
+        "ai tools",
+        "claude code",
+        "codex",
+        "github copilot",
+        "cursor",
+        "gemini cli"
+      ],
+      "evidence": [
+        "Claude Code and Codex, on shelf image recognition, the Abbott CRM, Plus BackOffice and this site"
+      ],
       "evidenceType": "user-provided",
       "category": "coreTechnologies"
     },
     {
       "name": "Enterprise web application development",
-      "aliases": ["enterprise web application development", "enterprise web applications", "web application development", "software application development"],
-      "evidence": ["Published career history documents 12+ years delivering enterprise web and mobile systems."],
+      "aliases": [
+        "enterprise web application development",
+        "enterprise web applications",
+        "web application development",
+        "software application development"
+      ],
+      "evidence": [
+        "Abbott CRM Platform",
+        "RetailAIM Plus",
+        "CIDB CCPM"
+      ],
       "evidenceType": "professional",
       "category": "professionalExperience"
     },
     {
+      "name": "Full-stack development",
+      "aliases": [
+        "full stack",
+        "full-stack",
+        "fullstack"
+      ],
+      "evidence": [
+        "Abbott CRM Platform",
+        "RetailAIM Plus BackOffice",
+        "RetailAIM shelf image recognition"
+      ],
+      "evidenceType": "professional",
+      "category": "professionalExperience"
+    },
+    {
+      "name": "Multi-tenant SaaS",
+      "aliases": [
+        "multi-tenant",
+        "multi tenant",
+        "multitenant",
+        "saas"
+      ],
+      "evidence": [
+        "RetailAIM Plus"
+      ],
+      "evidenceType": "professional",
+      "category": "architectureDeliveryCloud"
+    },
+    {
+      "name": "Clean architecture",
+      "aliases": [
+        "clean architecture"
+      ],
+      "evidence": [
+        "Abbott CRM Platform"
+      ],
+      "evidenceType": "professional",
+      "category": "architectureDeliveryCloud"
+    },
+    {
+      "name": "Government systems",
+      "aliases": [
+        "government agencies",
+        "government projects",
+        "public sector"
+      ],
+      "evidence": [
+        "CIDB CCPM",
+        "SPAN eCLAPS",
+        "MARii EEV Label",
+        "LPPEH board system"
+      ],
+      "evidenceType": "professional",
+      "category": "domainIntegrations"
+    },
+    {
       "name": "Requirements analysis",
-      "aliases": ["business requirements", "requirements analysis", "analyse business requirements", "analyze business requirements"],
-      "evidence": ["Published project history documents delivery of business and government systems across multiple domains."],
+      "aliases": [
+        "business requirements",
+        "requirements analysis",
+        "analyse business requirements",
+        "analyze business requirements"
+      ],
+      "evidence": [
+        "Business requirements for retail, payment and government systems"
+      ],
       "evidenceType": "professional",
       "category": "professionalExperience"
     },
     {
       "name": "SQL databases",
-      "aliases": ["sql databases", "sql database", "sql queries", "relational databases"],
-      "evidence": ["Published skills and projects document MS SQL Server, Azure SQL, MySQL and SQLite delivery."],
+      "aliases": [
+        "sql",
+        "sql databases",
+        "sql database",
+        "sql queries",
+        "relational databases"
+      ],
+      "evidence": [
+        "SQL Server, Azure SQL, PostgreSQL, MySQL and SQLite, across the projects on this page"
+      ],
       "evidenceType": "professional",
       "category": "coreTechnologies"
     },
     {
       "name": "Application quality",
-      "aliases": ["testing", "code reviews", "code review", "performance optimisation", "performance optimization", "secure coding", "secure coding practices", "troubleshooting"],
-      "evidence": ["Published resume documents testing, code review, incident response, secure delivery and continuous improvement work."],
+      "aliases": [
+        "testing",
+        "code reviews",
+        "code review",
+        "performance optimisation",
+        "performance optimization",
+        "secure coding",
+        "secure coding practices",
+        "troubleshooting"
+      ],
+      "evidence": [
+        "Code review and incident response for Motorola Solutions; pull-request approval and automated tests at RetailAIM"
+      ],
       "evidenceType": "professional",
       "category": "professionalExperience"
     },
     {
+      "name": "Playwright",
+      "aliases": [
+        "playwright",
+        "end-to-end testing",
+        "e2e testing"
+      ],
+      "evidence": [
+        "RetailAIM shelf image recognition"
+      ],
+      "evidenceType": "professional"
+    },
+    {
+      "name": "xUnit",
+      "aliases": [
+        "xunit"
+      ],
+      "evidence": [
+        "Automated tests for .NET work"
+      ],
+      "evidenceType": "professional"
+    },
+    {
       "name": "Production delivery",
-      "aliases": ["ci/cd", "cicd", "application deployments", "deployments", "production support", "system enhancements", "technical documentation", "user guides", "system specifications"],
-      "evidence": ["Published project history documents Azure DevOps pipelines, production deployments, system enhancements and delivery documentation."],
+      "aliases": [
+        "ci/cd",
+        "cicd",
+        "application deployments",
+        "deployments",
+        "production support",
+        "system enhancements",
+        "technical documentation",
+        "user guides",
+        "system specifications"
+      ],
+      "evidence": [
+        "Azure DevOps pipelines with pull-request approval, and staging and production slots"
+      ],
       "evidenceType": "professional",
       "category": "architectureDeliveryCloud"
     },
     {
+      "name": "English",
+      "aliases": [
+        "english"
+      ],
+      "evidence": [
+        "Professional working language"
+      ],
+      "evidenceType": "professional",
+      "category": "languagesCommunication"
+    },
+    {
+      "name": "Bahasa Malaysia",
+      "aliases": [
+        "bahasa malaysia",
+        "bahasa melayu",
+        "malay"
+      ],
+      "evidence": [
+        "First language"
+      ],
+      "evidenceType": "professional",
+      "category": "languagesCommunication"
+    },
+    {
+      "name": "Communication",
+      "aliases": [
+        "communication",
+        "written communication",
+        "verbal communication"
+      ],
+      "evidence": [
+        "Works in English and Bahasa Malaysia"
+      ],
+      "evidenceType": "user-provided",
+      "category": "languagesCommunication"
+    },
+    {
       "name": "Stakeholder collaboration",
-      "aliases": ["collaborate with business users", "business users", "vendors", "product owners", "cross-functional teams", "stakeholder collaboration", "stakeholder communication"],
-      "evidence": ["Published career history documents delivery with government agencies, FMCG brands and cross-functional project stakeholders."],
+      "aliases": [
+        "collaborate with business users",
+        "business users",
+        "vendors",
+        "product owners",
+        "cross-functional teams",
+        "stakeholder collaboration",
+        "stakeholder communication"
+      ],
+      "evidence": [
+        "Work with government agencies, consumer-goods brands and project teams"
+      ],
       "evidenceType": "professional",
       "category": "languagesCommunication"
     }
@@ -726,9 +1223,11 @@
       "evidenceType": "professional",
       "claim": "Published skills and projects document Azure DevOps CI/CD, Azure App Service, ARM/Bicep IaC, and Git delivery.",
       "technologies": [
+        "Azure",
         "Azure DevOps",
         "Azure App Service",
         "ARM/Bicep IaC",
+        "Bicep",
         "Git"
       ],
       "capabilities": [
@@ -744,18 +1243,23 @@
     {
       "id": "professional.web-api-architecture",
       "evidenceType": "professional",
-      "claim": "Published project history documents ASP.NET Core, React, TypeScript, FastAPI, and API integration work across the portfolio.",
+      "claim": "Published projects use ASP.NET Core, C#, React, TypeScript and Python FastAPI: RetailAIM Plus, the Abbott CRM, Plus BackOffice and shelf image recognition.",
       "technologies": [
         "ASP.NET Core",
+        "C#",
+        "Entity Framework",
         "React",
         "TypeScript",
+        "JavaScript",
         "FastAPI",
-        "REST/SOAP APIs"
+        "REST APIs"
       ],
       "capabilities": [
         "web application architecture",
         "API integration",
-        "clean architecture"
+        "clean architecture",
+        "full-stack development",
+        "multi-tenant SaaS"
       ],
       "scope": [
         "enterprise web applications",
@@ -766,17 +1270,20 @@
     {
       "id": "professional.mobile-delivery",
       "evidenceType": "professional",
-      "claim": "Published career history documents Flutter, Android, iOS, Kotlin, and Java mobile delivery.",
+      "claim": "Published mobile apps in Flutter, native Android and native iOS, including SIRIM's Check Your Label, live on both stores with more than 100,000 downloads on Google Play.",
       "technologies": [
-        "Flutter/Dart",
+        "Flutter",
+        "Dart",
         "Android",
         "iOS",
         "Kotlin",
-        "Java"
+        "Java",
+        "Swift"
       ],
       "capabilities": [
         "mobile delivery",
-        "cross-platform development"
+        "cross-platform development",
+        "app store releases"
       ],
       "scope": [
         "mobile applications"
@@ -806,12 +1313,15 @@
     {
       "id": "professional.database-design",
       "evidenceType": "professional",
-      "claim": "Published skills and projects document MS SQL Server, Azure SQL, MySQL, and SQLite delivery.",
+      "claim": "Published projects run on SQL Server with T-SQL stored procedures, Azure SQL, PostgreSQL, MySQL and SQLite.",
       "technologies": [
-        "MS SQL Server",
+        "SQL Server",
         "Azure SQL",
+        "PostgreSQL",
         "MySQL",
-        "SQLite"
+        "SQLite",
+        "Stored procedures",
+        "SQL databases"
       ],
       "capabilities": [
         "database design",
@@ -837,6 +1347,157 @@
         "multi-stakeholder projects"
       ],
       "sourceLabel": "Published career history"
+    },
+    {
+      "id": "professional.career-tenure",
+      "evidenceType": "professional",
+      "claim": "Published career history shows more than 12 years of professional software work since 2013, at MyEMRO, TRM Nett Systems, NCS Global Technology and RetailAIM Malaysia.",
+      "technologies": [
+        "web development",
+        "mobile development"
+      ],
+      "capabilities": [
+        "years of professional experience",
+        "senior-level delivery"
+      ],
+      "scope": [
+        "whole career",
+        "Malaysia"
+      ],
+      "sourceLabel": "Published career history"
+    },
+    {
+      "id": "professional.computer-vision",
+      "evidenceType": "professional",
+      "claim": "Main developer of RetailAIM's shelf image recognition platform, in development since 2026: Python and PostgreSQL with a Rust worker on Azure, and detection in the browser with ONNX Runtime Web on WebGPU.",
+      "technologies": [
+        "Computer vision",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Rust",
+        "ONNX Runtime",
+        "WebGPU",
+        "htmx"
+      ],
+      "capabilities": [
+        "computer vision",
+        "image recognition",
+        "model inference in the browser",
+        "human review of model results"
+      ],
+      "scope": [
+        "retail shelves",
+        "AI product engineering"
+      ],
+      "sourceLabel": "Published project history"
+    },
+    {
+      "id": "professional.business-integrations",
+      "evidenceType": "professional",
+      "claim": "Published projects connect to Salesforce, SAP, AutoCount ERP, WhatsApp Business, Maybank bulk payment files and four payment gateways: iPay88, SenangPay, eGHL and PayPal.",
+      "technologies": [
+        "Salesforce API",
+        "SAP",
+        "AutoCount ERP",
+        "WhatsApp Business API",
+        "iPay88",
+        "SenangPay",
+        "eGHL",
+        "PayPal"
+      ],
+      "capabilities": [
+        "CRM integration",
+        "ERP integration",
+        "payment gateway integration",
+        "SOAP APIs"
+      ],
+      "scope": [
+        "enterprise integrations"
+      ],
+      "sourceLabel": "Published project history"
+    },
+    {
+      "id": "professional.government-systems",
+      "evidenceType": "professional",
+      "claim": "Built more than 15 systems for Malaysian government agencies and ports, among them CIDB, SPAN, SIRIM, Royal Malaysian Customs and Port Klang Authority, in ASP.NET, VB.NET, Laravel and PHP.",
+      "technologies": [
+        "ASP.NET",
+        "VB.NET",
+        "Laravel",
+        "PHP"
+      ],
+      "capabilities": [
+        "government systems",
+        "licensing and permits",
+        "public-facing services"
+      ],
+      "scope": [
+        "public sector",
+        "ports and customs"
+      ],
+      "sourceLabel": "Published project history"
+    },
+    {
+      "id": "professional.front-end",
+      "evidenceType": "professional",
+      "claim": "Published front ends use React, TypeScript, Vite, Tailwind CSS, React Query and ShadCN with Radix UI, plus DevExpress admin portals and GSAP and three.js animation.",
+      "technologies": [
+        "React",
+        "HTML and CSS",
+        "Tailwind CSS",
+        "Vite",
+        "React Query",
+        "DevExpress",
+        "GSAP",
+        "three.js"
+      ],
+      "capabilities": [
+        "front-end development",
+        "progressive web apps",
+        "admin portals"
+      ],
+      "scope": [
+        "web interfaces"
+      ],
+      "sourceLabel": "Published skills and projects"
+    },
+    {
+      "id": "professional.dotnet-web",
+      "evidenceType": "professional",
+      "claim": "RetailAIM Plus is an ASP.NET Core MVC application, and BackOffice and QuickView are ASP.NET Web Forms, all in C# with LINQ, jQuery and Bootstrap.",
+      "technologies": [
+        "ASP.NET MVC",
+        "ASP.NET Web Forms",
+        "LINQ",
+        "jQuery",
+        "Bootstrap"
+      ],
+      "capabilities": [
+        "admin portals",
+        "maintenance of existing systems"
+      ],
+      "scope": [
+        "web applications"
+      ],
+      "sourceLabel": "Published skills and projects"
+    },
+    {
+      "id": "professional.reporting",
+      "evidenceType": "professional",
+      "claim": "BackOffice and QuickView print RDLC reports from SQL Server stored procedures, and ClinicPlus printed with Crystal Reports.",
+      "technologies": [
+        "RDLC reports",
+        "Crystal Reports",
+        "Stored procedures"
+      ],
+      "capabilities": [
+        "reporting"
+      ],
+      "scope": [
+        "business reports"
+      ],
+      "sourceLabel": "Published skills and projects"
     },
     {
       "id": "academic.intelligent-systems",

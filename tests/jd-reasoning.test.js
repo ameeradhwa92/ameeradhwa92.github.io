@@ -248,19 +248,25 @@ test('profile exposes the recruiter evidence registry', () => {
     ['professional.application-quality', 'professional'],
     ['professional.database-design', 'professional'],
     ['professional.stakeholder-collaboration', 'professional'],
+    ['professional.career-tenure', 'professional'],
+    ['professional.computer-vision', 'professional'],
+    ['professional.business-integrations', 'professional'],
+    ['professional.government-systems', 'professional'],
+    ['professional.front-end', 'professional'],
+    ['professional.dotnet-web', 'professional'],
+    ['professional.reporting', 'professional'],
     ['academic.intelligent-systems', 'academic'],
     ['user.agile-context', 'user-provided']
   ];
 
-  const registryById = new Map(profile.recruiterEvidence.map((record) => [record.id, record]));
   const privacyExclusions = profile.privacyExclusions.map((term) => term.toLowerCase());
   const recruiterEvidenceKeys = ['id', 'claim', 'technologies', 'capabilities', 'scope', 'sourceLabel'];
 
-  for (const [id, evidenceType] of expectedRecords) {
-    const record = registryById.get(id);
-    assert.ok(record, `expected recruiterEvidence record ${id}`);
-    assert.equal(record.evidenceType, evidenceType, `${id} should keep its evidence type`);
-  }
+  assert.deepEqual(
+    profile.recruiterEvidence.map((record) => [record.id, record.evidenceType]),
+    expectedRecords,
+    'the registry should hold these records, with these evidence types, and no others'
+  );
 
   for (const record of profile.recruiterEvidence) {
     assert.ok(
@@ -862,17 +868,17 @@ test('JDReasoning task 6 fixtures preserve deterministic scores and keep every s
     {
       name: 'laravel enterprise',
       filename: 'jd-laravel-enterprise.txt',
-      expectedDeterministicScore: 87,
+      expectedDeterministicScore: 91,
       assertions({ before, after }) {
-        const laravelDuration = after.requirementReasoning.find((item) => item.term === '2 years');
+        const laravelDuration = after.requirementReasoning.find((item) => item.term === '2 years of Laravel');
         assert.equal(laravelDuration.matchLevel, 'adjacent-professional', 'the reasoning payload should try to transfer adjacent Laravel evidence');
         assert.equal(laravelDuration.effectiveFactor, laravelDuration.baseFactor, 'specific technology-duration requirements must not receive semantic lift');
         assert.match(laravelDuration.limitation, /Laravel/i, 'the Laravel duration limitation should stay visible');
         assert.match(laravelDuration.verificationQuestion, /Laravel/i, 'the Laravel duration should keep a recruiter verification question');
-        assert.equal(before.score, 87, 'the approved Laravel baseline must remain 87');
+        assert.equal(before.score, 91, 'the Laravel baseline must remain 91');
       },
       overrides: {
-        '2 years': {
+        '2 years of Laravel': {
           matchLevel: 'adjacent-professional',
           evidenceRefs: ['professional.production-delivery'],
           transferableCapabilities: ['production deployments'],
@@ -880,26 +886,16 @@ test('JDReasoning task 6 fixtures preserve deterministic scores and keep every s
           recruiterFraming: 'Treat the named Laravel duration as a follow-up topic, not a verified duration match.',
           verificationQuestion: 'How much of the published delivery history was hands-on Laravel implementation specifically?'
         },
-        /* These two once cited `user.agile-context`. That record is `user-provided`, an evidence
-           type no matchLevel admits, so offering it to the model was a trap: it was the only
-           support either requirement had, the model cited it at a professional level, and the
-           Worker refused the ENTIRE report with `evidence-provenance-invalid`. buildInput no
-           longer sends uncitable evidence, so these requirements now reach the model with no refs
-           — an honest description, since nothing published backs them. The limitation text still
-           says where the context came from; it just is not offered as a citation. */
+        /* The only record behind Agile is `user.agile-context`, which is `user-provided`: an evidence
+           type no matchLevel admits. buildInput does not send it, because a model that cited it would
+           cost the whole report, so this requirement reaches the model with no refs. The limitation
+           still says where the context comes from. */
         Agile: {
           matchLevel: 'unverified',
           evidenceRefs: [],
           transferableCapabilities: [],
           limitation: 'Agile context is user-provided rather than independently published by an employer source.',
           verificationQuestion: 'Which Agile ceremonies and delivery ownership does he currently handle directly?'
-        },
-        'AI-assisted development': {
-          matchLevel: 'unverified',
-          evidenceRefs: [],
-          transferableCapabilities: [],
-          limitation: 'AI-tool usage is user-provided context and should stay within the published project scope.',
-          verificationQuestion: 'Which current production tasks rely on Claude Code or Codex today?'
         }
       }
     },
@@ -928,10 +924,10 @@ test('JDReasoning task 6 fixtures preserve deterministic scores and keep every s
     {
       name: 'mobile framework transfer',
       filename: 'jd-mobile-framework-transfer.txt',
-      expectedDeterministicScore: 8,
+      expectedDeterministicScore: 9,
       assertions({ after }) {
         const xamarin = after.requirementReasoning.find((item) => item.term === 'Xamarin');
-        const crossPlatform = after.requirementReasoning.find((item) => item.term === 'Cross-platform Mobile Development');
+        const crossPlatform = after.requirementReasoning.find((item) => item.term === 'Cross-platform mobile development');
         assert.equal(xamarin.matchLevel, 'unverified', 'the unproven named framework must not become a direct or adjacent professional claim');
         assert.equal(xamarin.lifted, false, 'the unproven named framework must not receive score lift');
         assert.equal(crossPlatform.matchLevel, 'adjacent-professional', 'cross-platform mobile delivery can receive bounded transfer from published Flutter work');
@@ -947,7 +943,7 @@ test('JDReasoning task 6 fixtures preserve deterministic scores and keep every s
           recruiterFraming: 'Do not present Xamarin as proven production experience.',
           verificationQuestion: 'Has he ever maintained a Xamarin codebase directly?'
         },
-        'Cross-platform Mobile Development': {
+        'Cross-platform mobile development': {
           matchLevel: 'adjacent-professional',
           evidenceRefs: ['professional.mobile-delivery'],
           transferableCapabilities: ['cross-platform development', 'mobile delivery'],
@@ -995,14 +991,222 @@ test('JDReasoning task 6 fixtures preserve deterministic scores and keep every s
   }
 });
 
+/* The report's four lists, by the names mergeResult gives them. chatbot.js shows the last two as one. */
+const REPORT_LISTS = ['verifiedStrengths', 'transferableAdvantages', 'explicitGaps', 'unverifiedRequirements'];
+
+const POSTING_FIXTURES = [
+  'jd-laravel-enterprise.txt',
+  'jd-kubernetes-transfer.txt',
+  'jd-mobile-framework-transfer.txt',
+  'jd-prose-heavy-senior-fullstack.txt'
+];
+
+/* an answer for every requirement, checked and merged the way the page does it */
+function mergeAnswers(analysis, answerFor, engine) {
+  const { harness, profile, normalized, result } = analysis;
+  const input = harness.JDReasoning.buildDecisionInput(harness.JDReasoning.buildInput(normalized, result, profile, 'en'), profile);
+  const payload = reasoningForFixture(input, Object.fromEntries(
+    input.requirements.map((item, index) => [item.term, answerFor(item, index)])
+  ));
+  if (engine === 'clef') {
+    payload.engine = 'clef';
+    payload.requirements.forEach((item) => { item.probability = 0.95; });
+  }
+  const validation = harness.JDReasoning.validateModelOutput(JSON.stringify(payload), input);
+  assert.equal(validation.ok, true, validation.error);
+  return { input, merged: harness.JDReasoning.mergeResult(result, validation.reasoning, input) };
+}
+
+test('what the profile proves stays done when the AI denies it', () => {
+  const analysis = analyze(`Requirements:
+- 5+ years of experience
+- C#
+- Azure
+- Bachelor's Degree in Computer Science
+- Kubernetes
+`);
+
+  for (const engine of ['llm', 'clef']) {
+    for (const matchLevel of ['unverified', 'explicit-gap', 'learning-bridge']) {
+      const label = `${engine} says ${matchLevel}`;
+      const { merged } = mergeAnswers(analysis, () => ({ matchLevel, evidenceRefs: [], confidence: 'high' }), engine);
+
+      assert.deepEqual(
+        Array.from(merged.sections.verifiedStrengths, (item) => (
+          [item.term, item.matchLevel, item.confidence, item.probability, Array.from(item.evidenceRefs)]
+        )),
+        [
+          ['5+ years', 'direct-professional', 'high', null, ['professional.career-tenure']],
+          ['C#', 'direct-professional', 'low', null, ['professional.web-api-architecture']],
+          ['Azure', 'direct-professional', 'low', null, ['professional.azure-delivery']],
+          ["Bachelor's Degree in Computer Science", 'academic-foundation', 'low', null, []]
+        ],
+        `${label}: years are arithmetic on published dates, so they stay certain; the rest is reported as doubted`
+      );
+
+      const kubernetes = merged.requirementReasoning.find((item) => item.term === 'Kubernetes');
+      assert.equal(kubernetes.matchLevel, matchLevel, `${label}: the profile does not prove Kubernetes, so the answer stands`);
+      assert.equal(kubernetes.confidence, 'high', label);
+      assert.equal(kubernetes.probability, engine === 'clef' ? 0.95 : null, label);
+    }
+  }
+});
+
+test('a milder doubt about a proven requirement shows in the confidence, not in the level', () => {
+  const { merged } = mergeAnswers(analyze('Requirements:\n- C#\n'), () => ({
+    matchLevel: 'adjacent-professional',
+    evidenceRefs: ['professional.government-systems'],
+    limitation: 'The published work is on the web.',
+    confidence: 'medium'
+  }), 'clef');
+  const [csharp] = merged.sections.verifiedStrengths;
+
+  assert.equal(csharp.matchLevel, 'direct-professional', 'its card may not say "close" while the list says "done before"');
+  assert.deepEqual(Array.from(csharp.evidenceRefs), ['professional.web-api-architecture']);
+  assert.equal(csharp.limitation, '', 'nor explain a limit that the list does not have');
+  assert.equal(csharp.confidence, 'medium');
+  assert.equal(csharp.probability, null, 'the probability belongs to the level the AI chose');
+
+  const [agreed] = mergeAnswers(analyze('Requirements:\n- C#\n'), () => ({
+    matchLevel: 'direct-professional',
+    evidenceRefs: ['professional.government-systems'],
+    confidence: 'high'
+  }), 'clef').merged.sections.verifiedStrengths;
+  assert.deepEqual([agreed.matchLevel, agreed.confidence, agreed.probability], ['direct-professional', 'high', 0.95], 'an answer that agrees is kept');
+  assert.deepEqual(Array.from(agreed.evidenceRefs), ['professional.government-systems']);
+});
+
+test("every requirement the AI judged stands in exactly one of the report's lists, whatever it answered", () => {
+  const refsForLevel = {
+    'direct-professional': ['professional.azure-delivery'],
+    'adjacent-professional': ['professional.azure-delivery'],
+    'transferable-professional': ['professional.azure-delivery'],
+    'academic-foundation': ['academic.intelligent-systems'],
+    'learning-bridge': ['professional.azure-delivery'],
+    'explicit-gap': [],
+    unverified: []
+  };
+  const levels = Object.keys(refsForLevel);
+  /* one level for the whole posting, and then a different one from requirement to requirement */
+  const patterns = levels.map((level) => () => level).concat((index) => levels[index % levels.length]);
+
+  for (const filename of POSTING_FIXTURES) {
+    const analysis = analyze(loadTask6Fixture(filename));
+    patterns.forEach((levelFor, pattern) => {
+      const label = `${filename}, answers ${levels[pattern] || 'mixed'}`;
+      const { input, merged } = mergeAnswers(analysis, (item, index) => {
+        const matchLevel = levelFor(index);
+        return { matchLevel, evidenceRefs: refsForLevel[matchLevel] };
+      });
+      const idsIn = (name) => Array.from(merged.sections[name], (item) => item.requirementId);
+
+      assert.deepEqual(
+        REPORT_LISTS.flatMap(idsIn).sort(),
+        Array.from(input.requirements, (item) => item.id).sort(),
+        `${label}: every requirement once, none left out`
+      );
+      assert.deepEqual(
+        idsIn('verifiedStrengths'),
+        Array.from(input.requirements).filter((item) => manualVerifiedFactorForRequirement(item) > 0).map((item) => item.id),
+        `${label}: "Done before" is what the profile proves, no more and no less`
+      );
+    });
+  }
+});
+
+test('requirements beyond the twelve the AI judges are still named in the report', () => {
+  const unverified = () => ({ matchLevel: 'unverified', evidenceRefs: [] });
+  const long = mergeAnswers(analyze(`Requirements:
+- C#
+- ASP.NET Core
+- Entity Framework
+- React
+- TypeScript
+- SQL Server
+- PostgreSQL
+- Azure
+- Azure DevOps
+- Git
+- Flutter
+- Laravel
+- Kubernetes
+- Python
+- CI/CD
+- Kafka
+- Experience with trade promotion systems
+- Comfort with on-call work
+`), unverified);
+
+  assert.equal(long.input.requirements.length, 12);
+  assert.deepEqual(Array.from(long.merged.unjudged.done), ['Python', 'CI/CD'], 'by the name the posting gives them');
+  assert.deepEqual(Array.from(long.merged.unjudged.missing), ['Kubernetes', 'Kafka']);
+  assert.deepEqual(
+    Array.from(long.merged.unjudged.lines),
+    ['Experience with trade promotion systems', 'Comfort with on-call work'],
+    'free lines are kept apart: the keyword pass cannot tell whether he meets them'
+  );
+
+  const short = mergeAnswers(analyze('Requirements:\n- C#\n- Kubernetes\n'), unverified);
+  assert.deepEqual(Array.from(short.merged.unjudged.done), []);
+  assert.deepEqual(Array.from(short.merged.unjudged.missing), []);
+  assert.deepEqual(Array.from(short.merged.unjudged.lines), []);
+});
+
+/* how many of the posting's requirements the report judges, names or counts */
+function requirementsAccountedFor(filename) {
+  const analysis = analyze(loadTask6Fixture(filename));
+  const { input, merged } = mergeAnswers(analysis, () => ({ matchLevel: 'unverified', evidenceRefs: [] }));
+  const beyond = Object.values(merged.unjudged)
+    .reduce((total, value) => total + (typeof value === 'number' ? value : value.length), 0);
+  return { found: analysis.result.requirements.length, reported: input.requirements.length + beyond };
+}
+
+test('the report leaves out nothing the posting asks for', () => {
+  for (const filename of POSTING_FIXTURES.filter((name) => name !== 'jd-laravel-enterprise.txt')) {
+    const { found, reported } = requirementsAccountedFor(filename);
+    assert.equal(reported, found, filename);
+  }
+});
+
+test('the report leaves out nothing, a partly met skill beyond the twelve included', () => {
+  const { found, reported } = requirementsAccountedFor('jd-laravel-enterprise.txt');
+  assert.equal(reported, found);
+});
+
+test("the posting's own word and the projects stay in the browser, and are in the report", () => {
+  const analysis = analyze('Requirements:\n- CI/CD\n- Experience with trade promotion systems\n');
+  const { input, merged } = mergeAnswers(analysis, () => ({ matchLevel: 'unverified', evidenceRefs: [] }));
+
+  for (const requirement of input.requirements) {
+    for (const key of ['said', 'named', 'evidence']) {
+      assert.equal(key in requirement, false, `the Worker refuses a request with "${key}" in it`);
+    }
+  }
+  const [delivery, line] = merged.requirementReasoning;
+  assert.equal(delivery.said, 'CI/CD');
+  assert.equal(delivery.named, true);
+  assert.deepEqual(Array.from(delivery.evidence), Array.from(requirementByTerm(analysis.result, 'Production delivery').evidence));
+  assert.notEqual(delivery.evidence.length, 0);
+  assert.equal(line.said, '');
+  assert.equal(line.named, false);
+});
+
 /* The report used to print the AI's score beside the KEYWORD pass's confidence, which read as
    self-contradiction ("82% · Confidence: Low"). The model already returns a per-requirement
    confidence that both validators check; this aggregates it so the headline describes the same
    judgement the score came from. */
+test('what the profile does not prove is at most close, however sure the AI is', () => {
+  const { merged } = mergeAnswers(analyze('Requirements:\n- C#\n- Kubernetes\n'), (requirement) => ({
+    matchLevel: 'direct-professional', evidenceRefs: requirement.evidenceRefs.length ? requirement.evidenceRefs : ['professional.azure-delivery'], confidence: 'high'
+  }));
+  assert.deepEqual(Array.from(merged.requirementReasoning, (item) => [item.term, item.matchLevel]),
+    [['C#', 'direct-professional'], ['Kubernetes', 'adjacent-professional']]);
+});
+
 test('mergeResult aggregates per-requirement confidence into result.aiConfidence', () => {
   const harness = loadHarness();
 
-  function mergeWithConfidences(confidences) {
+  function mergeWithConfidences(confidences, proven = false) {
     const input = {
       requirements: confidences.map((_, index) => ({
         id: 'req-core-technologies-term-' + index,
@@ -1011,8 +1215,8 @@ test('mergeResult aggregates per-requirement confidence into result.aiConfidence
         category: 'coreTechnologies',
         yearsRequired: null,
         specificHandsOn: false,
-        classification: 'unverified',
-        evidenceType: 'unverified',
+        classification: proven ? 'strong' : 'unverified',
+        evidenceType: proven ? 'professional' : 'unverified',
         evidenceRefs: []
       })),
       evidenceRegistry: []
@@ -1023,7 +1227,7 @@ test('mergeResult aggregates per-requirement confidence into result.aiConfidence
         requirementId: 'req-core-technologies-term-' + index,
         recruiterIntent: '',
         expectedOutcome: '',
-        matchLevel: 'unverified',
+        matchLevel: proven ? 'direct-professional' : 'unverified',
         evidenceRefs: [],
         transferableCapabilities: [],
         limitation: '',
@@ -1040,6 +1244,10 @@ test('mergeResult aggregates per-requirement confidence into result.aiConfidence
   assert.equal(mergeWithConfidences(['high', 'low']).aiConfidence, 'medium');
   assert.equal(mergeWithConfidences(['low', 'low', 'low']).aiConfidence, 'low');
   assert.equal(mergeWithConfidences(['medium', 'medium']).aiConfidence, 'medium');
+
+  /* published work proves these, so the AI can only add to them */
+  assert.equal(mergeWithConfidences(['low', 'low', 'low'], true).aiConfidence, 'medium');
+  assert.equal(mergeWithConfidences(['medium', 'medium'], true).aiConfidence, 'high');
 
   /* Band edges: 0.833 sits above the 0.67 high threshold, 0.167 below the 0.34 medium one, and
      0.625 is the near-miss that must NOT round up to high. */

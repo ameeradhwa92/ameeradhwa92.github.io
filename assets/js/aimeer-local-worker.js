@@ -8,7 +8,6 @@
                  {type: "abort"}
    Messages out: {type: "progress", loaded, total}
                  {type: "ready", device, dtype}
-                 {type: "token", id, text}
                  {type: "done", id, text}
                  {type: "error", stage, message, id?}
 
@@ -18,6 +17,8 @@
 let lib = null;
 let generator = null;
 let stopper = null;
+/* one answer at a time: an interrupted one still has a step to finish before the next may start */
+let queue = Promise.resolve();
 
 function post(message) { self.postMessage(message); }
 function messageOf(err) { return err && err.message ? err.message : String(err); }
@@ -55,17 +56,11 @@ async function load(msg) {
   post({ type: "ready", device: msg.device, dtype: msg.dtype });
 }
 
+/* The whole reply at once: chatbot.js checks it before a visitor sees any of it. */
 async function generate(msg) {
+  if (!generator) throw new Error("not-loaded");
   stopper = new lib.InterruptableStoppingCriteria();
-  const streamer = new lib.TextStreamer(generator.tokenizer, {
-    skip_prompt: true,
-    skip_special_tokens: true,
-    callback_function(text) { if (text) post({ type: "token", id: msg.id, text }); }
-  });
-  const output = await generator(msg.messages, Object.assign({}, msg.options, {
-    streamer,
-    stopping_criteria: stopper
-  }));
+  const output = await generator(msg.messages, Object.assign({}, msg.options, { stopping_criteria: stopper }));
   const turn = output && output[0] && output[0].generated_text;
   const text = Array.isArray(turn) ? String((turn[turn.length - 1] || {}).content || "") : String(turn || "");
   post({ type: "done", id: msg.id, text });
@@ -76,8 +71,8 @@ self.onmessage = (event) => {
   if (msg.type === "load") {
     load(msg).catch((err) => { generator = null; post({ type: "error", stage: "load", message: messageOf(err) }); });
   } else if (msg.type === "generate") {
-    if (!generator) { post({ type: "error", stage: "generate", id: msg.id, message: "not-loaded" }); return; }
-    generate(msg).catch((err) => post({ type: "error", stage: "generate", id: msg.id, message: messageOf(err) }));
+    queue = queue.then(() => generate(msg))
+      .catch((err) => post({ type: "error", stage: "generate", id: msg.id, message: messageOf(err) }));
   } else if (msg.type === "abort") {
     if (stopper) stopper.interrupt();
   }

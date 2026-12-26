@@ -167,6 +167,7 @@ test('prose-heavy posting is accepted by the Worker jd-scoring contract', async 
 test('the cloud payload never offers evidence no match level can cite', () => {
   const { input } = analyze();
 
+  assert.ok(input.evidenceRegistry.length > 0, 'the posting matches published work, so records should be sent with it');
   for (const record of input.evidenceRegistry) {
     assert.ok(['professional', 'academic'].includes(record.evidenceType),
       `${record.id} is ${record.evidenceType}, which no matchLevel admits, so it must not be sent`);
@@ -203,8 +204,7 @@ test('a requirement supported only by self-reported context still reaches the mo
     'the local keyword result should keep its self-reported support');
 
   const sent = input.requirements.find((item) => item.term === 'AI-assisted development');
-  if (sent) {
-    assert.deepEqual(Array.from(sent.evidenceRefs), [],
-      'the model should see the requirement with no citable evidence, not a citation it cannot use');
-  }
+  assert.ok(sent, 'the requirement is among the ones the model judges');
+  assert.deepEqual(Array.from(sent.evidenceRefs), [],
+    'the model should see the requirement with no citable evidence, not a citation it cannot use');
 });

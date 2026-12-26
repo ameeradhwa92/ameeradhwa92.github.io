@@ -3,11 +3,16 @@
 `aimeer-worker.js` is a Cloudflare Worker and AIMeer's only AI tier (the
 on-device WebLLM tier was retired in 2026-10). It runs two models on the one
 **Workers AI** binding: Cloudflare's **Clef-flash** makes typed decisions (chat
-triage, recruiter match levels and evidence) and OpenAI's **gpt-oss-20b** writes
+triage, recruiter match levels and evidence) and OpenAI's **gpt-oss-120b** writes
 text (chat answers, summaries, the JD narrative). Both are first-party Workers AI
 models, so both are paid for out of the free 10,000 neurons a day. No API key is
 stored anywhere, and the Worker only answers requests coming from the portfolio
 site.
+
+The text model was gpt-oss-20b until 2026-12-26. Asked eight visitor questions, it got two
+wrong from the same facts ("roughly three years" of .NET, billing in RetailAIM Plus), so the
+larger model took over. To go back, change `MODEL` and `WORKER_REVISION`: an answer then costs
+about 40% less.
 
 Until 2026-10-03 the decision model was TypeSafe's **Jev** and the text model
 Llama 3.1 8B. Jev is a third-party model on Workers AI: it bills against AI
@@ -57,7 +62,7 @@ curl -s -X POST https://aimeer-ai.<your-subdomain>.workers.dev/ \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://ameeradhwa92.github.io' \
   -d '{"mode":"version"}'
-# {"revision":"2026-10-03-clef-3","aiBinding":true}
+# {"revision":"2026-12-26-oss120-2","aiBinding":true}
 ```
 
 If `revision` does not match the constant in the file you just pasted, the deploy
@@ -74,13 +79,13 @@ curl -s -X POST https://aimeer-ai.<your-subdomain>.workers.dev/ \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://ameeradhwa92.github.io' \
   -d '{"mode":"clef-probe"}'
-# {"revision":"2026-10-03-clef-3","ok":true,"model":"@cf/cloudflare/clef-flash","reason":"","urgent":0.93}
+# {"revision":"2026-12-26-oss120-2","ok":true,"model":"@cf/cloudflare/clef-flash","reason":"","urgent":0.93}
 
 curl -s -X POST https://aimeer-ai.<your-subdomain>.workers.dev/ \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://ameeradhwa92.github.io' \
   -d '{"mode":"text-probe"}'
-# {"revision":"2026-10-03-clef-3","ok":true,"model":"@cf/openai/gpt-oss-20b","effort":"low","shape":["id","choices","usage"],"reply":"ready","reason":""}
+# {"revision":"2026-12-26-oss120-2","ok":true,"model":"@cf/openai/gpt-oss-120b","effort":"low","shape":["id","choices","usage"],"reply":"ready","reason":""}
 ```
 
 `clef-probe` with `ok:false` and `reason: clef-run-failed:...` means Clef is not
@@ -131,7 +136,11 @@ level must cite a compatible record above probability 0.15, otherwise it is demo
 and a demoted decision is never reported as confident). A level Clef chose with
 less than 0.4 probability (`CLEF_DECISION_MIN`) does not stand at all: the keyword
 pass's verdict for that requirement is used instead, under the same citation
-rules, reported as low confidence with no probability. Per-requirement copy is
+rules, reported as low confidence with no probability. The same happens when Clef
+calls a gap on something the keyword pass proved from published work
+(`provenByKeywords`). The narrative is written from the proven level even when Clef
+only placed it lower (`levelForNarrative`), so it can't contradict the report, where
+the browser keeps the level of the proof. Per-requirement copy is
 templated in English and Bahasa Melayu; gpt-oss writes only the narrative, as plain
 text, from the decisions — and a narrative that looks like JSON, markup or a
 percentage of its own is replaced by a templated one.
@@ -166,17 +175,23 @@ This is load-bearing, not an optimization. A single call failed every live reque
 across six revisions — invented requirement ids, then ids under other field names,
 then missing prose fields — while `jd-reasoning`, identical apart from carrying no
 JD prose, succeeded every time. An 8B model (Llama 3.1, the text model then) cannot hold
-a whole job description and a ten-field-per-requirement contract at once. gpt-oss-20b
-is stronger, but the split has not been re-tested against it. Each `502` names which call broke via
+a whole job description and a ten-field-per-requirement contract at once. gpt-oss is
+much stronger, but the split has not been re-tested against it. Each `502` names which call broke via
 its `stage` field.
 
 Budget note: two calls per analysis instead of one, against 10,000 neurons/day.
 `jd-decide` is also two calls (one Clef, one short gpt-oss narrative), and chat adds
-one Clef triage call per message. Rough per-call costs from published prices (check
-the Workers AI dashboard for the real figures on this account): Clef-flash about
-8,200 neurons per million input tokens, so ~25 neurons for a chat triage (it carries
-the whole KB) and ~80 for a `jd-decide`; gpt-oss-20b costs a few times what Llama 3.1
-8B did per reply, and its hidden reasoning tokens are billed as output.
+one Clef triage call per message. Published prices (2026-12-26, neurons per million
+tokens): Clef-flash about 8,200 in; gpt-oss-120b 31,818 in and 68,182 out; gpt-oss-20b
+18,182 in and 27,273 out. Hidden reasoning tokens are billed as output. The knowledge file is
+about 3,800 tokens and goes to both models, so:
+
+| | Clef-flash | gpt-oss-120b | Together |
+|---|---|---|---|
+| A chat answer | ~33 | ~145 | ~175 neurons |
+| A match report (`jd-decide`) | ~80 | ~35 | ~115 neurons |
+
+These are estimates; the Workers AI dashboard has the real figures for this account.
 
 ## Diagnosing a `reasoning-invalid` 502
 
@@ -202,9 +217,9 @@ rather than guessing which rule the model broke.
 ## Free-tier limits
 
 - Workers: 100,000 requests/day.
-- Workers AI: 10,000 neurons/day — on the order of a hundred or so triaged chat
-  replies with gpt-oss-20b (estimate; confirm in the dashboard). If the
-  daily quota runs out, AIMeer silently falls back to instant keyword answers.
+- Workers AI: 10,000 neurons/day, reset at 00:00 UTC (08:00 in Malaysia) — about 55 chat
+  answers or 85 match reports (estimate; confirm in the dashboard). If the daily quota runs
+  out, AIMeer falls back to its prepared answers and the matcher to the keyword report.
 
 ## How abuse is prevented without an API key
 

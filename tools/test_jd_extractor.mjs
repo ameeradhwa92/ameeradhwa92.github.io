@@ -171,6 +171,163 @@ test("normalization warns when generic pasted text has no recognized headings", 
   assert.ok(normalized.warnings.some((warning) => /generic text only/i.test(warning)));
 });
 
+function sectionsOf(extractor, text) {
+  return Array.from(extractor.normalize(text).sections, (section) => ({
+    heading: section.heading,
+    strength: section.strength,
+    lines: Array.from(section.lines)
+  }));
+}
+
+test("headings are recognized in the wordings postings use, in English and in Malay", async () => {
+  const { extractor } = await loadExtractor();
+  const strengths = { "Required Skills": "required", "Preferred Skills": "preferred" };
+
+  for (const [written, heading] of [
+    ["What you'll bring", "Required Skills"],
+    ["Your profile", "Required Skills"],
+    ["Key requirements", "Required Skills"],
+    ["Mandatory skills", "Required Skills"],
+    ["The ideal candidate", "Required Skills"],
+    ["Requirements & Qualifications", "Required Skills"],
+    ["Nice-to-have skills", "Preferred Skills"],
+    ["Added advantage", "Preferred Skills"],
+    ["Pluses", "Preferred Skills"],
+    ["Roles and responsibilities", "Responsibilities"],
+    ["Job scope", "Responsibilities"],
+    ["What's in it for you?", "Company Context"],
+    ["Why work with us?", "Company Context"],
+    ["Compensation & benefits", "Company Context"],
+    ["Keperluan", "Required Skills"],
+    ["Kelayakan minimum", "Required Skills"],
+    ["Syarat kelayakan", "Required Skills"],
+    ["Kemahiran yang diperlukan", "Required Skills"],
+    ["Kelebihan", "Preferred Skills"],
+    ["Tugas dan tanggungjawab", "Responsibilities"],
+    ["Skop kerja", "Responsibilities"],
+    ["Huraian kerja", "Responsibilities"],
+    ["Tentang kami", "Company Context"],
+    ["Faedah", "Company Context"]
+  ]) {
+    assert.deepEqual(
+      sectionsOf(extractor, `${written}\nC#`),
+      [{ heading, strength: strengths[heading] || "neutral", lines: ["C#"] }],
+      written
+    );
+  }
+});
+
+test("emoji, Markdown marks, numbers and punctuation around a heading are ignored", async () => {
+  const { extractor } = await loadExtractor();
+
+  for (const written of [
+    "REQUIREMENTS:",
+    "## Requirements",
+    "**Requirements**",
+    "**Requirements:**",
+    "__Requirements__",
+    "\u{1F680} Requirements",
+    "\u{1F6E0}\uFE0F Requirements:",
+    "\u{1F680} **Requirements**",
+    "2. Requirements",
+    "Requirements (must have)",
+    "Requirements \u2014",
+    "Requirements!"
+  ]) {
+    assert.deepEqual(
+      sectionsOf(extractor, `${written}\nC#`),
+      [{ heading: "Required Skills", strength: "required", lines: ["C#"] }],
+      written
+    );
+  }
+});
+
+test("a heading keeps its meaning with an emoji behind the Markdown marks", async () => {
+  const { extractor } = await loadExtractor();
+
+  for (const written of ["## \u{1F680} Requirements", "**\u{1F680} Requirements**"]) {
+    assert.deepEqual(
+      sectionsOf(extractor, `About us:\nWe are a bank.\n${written}\nC#`).map((section) => section.heading),
+      ["Company Context", "Required Skills"],
+      written
+    );
+  }
+});
+
+test("a decorated heading with its text on the same line is recognized", async () => {
+  const { extractor } = await loadExtractor();
+
+  for (const written of ["**Requirements:** C#", "\u{1F680} Requirements: C#", "What you'll bring: C#"]) {
+    assert.deepEqual(
+      sectionsOf(extractor, `About us:\nWe are a bank.\n${written}`).map((section) => [section.heading, section.lines]),
+      [["Company Context", ["We are a bank."]], ["Required Skills", ["C#"]]],
+      written
+    );
+  }
+});
+
+test("a heading may join two known ones, or leave out the plural", async () => {
+  const { extractor } = await loadExtractor();
+  const headingOf = (written) => sectionsOf(extractor, `About us:\nWe are a bank.\n${written}\nC#`)[1]?.heading;
+
+  for (const written of [
+    "Requirements & Skills", "Skills and Requirements", "Minimum Requirements & Qualifications",
+    "*Job Requirement* :", "Requirement(s):", "Qualification"
+  ]) assert.equal(headingOf(written), "Required Skills", written);
+  /* duties name skills, but they are no requirements themselves */
+  assert.equal(headingOf("Requirements and Responsibilities"), "Responsibilities");
+  assert.equal(headingOf("Requirements and Snacks"), undefined, "half of a heading is not a heading");
+});
+
+test("\"&\" stands for \"dan\" in a Malay heading", async () => {
+  const { extractor } = await loadExtractor();
+
+  assert.deepEqual(
+    sectionsOf(extractor, "Tentang kami:\nSebuah bank.\nTugas & Tanggungjawab\nC#").map((section) => section.heading),
+    ["Company Context", "Responsibilities"]
+  );
+});
+
+test("a line that asks for years of experience is a requirement, not a heading", async () => {
+  const { extractor } = await loadExtractor();
+
+  for (const line of ["- 5 years of experience", "5 years of experience", "1. 5 years of experience"]) {
+    const text = `Requirements:\n${line}\n- C#`;
+    assert.deepEqual(
+      sectionsOf(extractor, text),
+      [{ heading: "Required Skills", strength: "required", lines: [line, "- C#"] }],
+      line
+    );
+    assert.ok(extractor.normalize(text).terms.some((term) => term.term === "5 years" && term.strength === "required"), line);
+  }
+  assert.equal(sectionsOf(extractor, "Years of experience\n5 years")[0].heading, "Years of Experience");
+});
+
+test("an unknown heading after a section about the employer starts a section of its own", async () => {
+  const { extractor } = await loadExtractor();
+
+  for (const [skipped, heading] of [["About us:", "Company Context"], ["Application questions:", "Administrative"]]) {
+    const [employer, wanted] = sectionsOf(extractor, `${skipped}\nWe are a bank.\nThe person we want:\n- C#`);
+    assert.deepEqual(employer, { heading, strength: "neutral", lines: ["We are a bank."] }, skipped);
+    assert.equal(wanted.heading, null, `${skipped} the new section has no known heading`);
+    assert.ok(wanted.lines.includes("- C#"), `${skipped} what stands under the new heading belongs to it`);
+  }
+  assert.deepEqual(
+    sectionsOf(extractor, "Requirements:\nYou should know:\n- C#"),
+    [{ heading: "Required Skills", strength: "required", lines: ["You should know:", "- C#"] }],
+    "inside the requirements such a line changes nothing"
+  );
+});
+
+test("an unknown heading in bold after a section about the employer starts one too", async () => {
+  const { extractor } = await loadExtractor();
+
+  assert.deepEqual(
+    sectionsOf(extractor, "About us:\nWe are a bank.\n**The person we want:**\n- C#").map((section) => section.heading),
+    ["Company Context", null]
+  );
+});
+
 test("production self-hosted JSZip loader resolves the local vendor asset path", async () => {
   const { extractor, context } = await loadExtractor({ injectJSZip: false });
   const docxResult = await extractor.extract(await makeFile("jd-sample.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));

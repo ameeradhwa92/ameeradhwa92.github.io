@@ -66,7 +66,7 @@ $i18n = Get-Content -Raw $i18nPath
 $chatbot = Get-Content -Raw $chatbotPath
 $resumeSource = Get-Content -Raw $resumeSourcePath
 
-Assert-True ($profile.profileVersion -eq '2026-07-26') 'Unexpected profileVersion.'
+Assert-True ($profile.profileVersion -eq '2026-12-27') 'Unexpected profileVersion.'
 Assert-True ($profile.noticePeriod.valueMonths -eq 3) 'Expected a three-month notice period.'
 Assert-True ($profile.noticePeriod.text -eq 'Stated contractual notice period: three months after confirmation.') 'Unexpected notice-period text.'
 
@@ -93,8 +93,10 @@ $requiredLetterFacts = @(
 Assert-SetEqual $currentRole.sourceDistinction.letterConfirmedFacts $requiredLetterFacts 'Current-role letter-confirmed facts'
 
 $roleDateParity = @(
-  @{ Content = $index; Needle = 'Full Stack Web Specialist</b> (effective 1 Aug 2025)'; Label = 'English timeline' },
-  @{ Content = $i18n; Needle = '<b>Pakar Web Tindanan Penuh</b> (berkuat kuasa 1 Ogos 2025)'; Label = 'Bahasa Malaysia timeline' },
+  @{ Content = $index; Needle = 'data-i18n="job.retailaim.r">Full Stack Web Specialist since August 2025. Web Application Developer from August 2023.</p>'; Label = 'English job history' },
+  @{ Content = $i18n; Needle = '"job.retailaim.r": "Pakar Web Tindanan Penuh sejak Ogos 2025. Pembangun Aplikasi Web dari Ogos 2023."'; Label = 'Bahasa Malaysia job history' },
+  @{ Content = $index; Needle = 'data-i18n="rail.retailaim">since August 2023, Full Stack Web Specialist since August 2025</span>'; Label = 'English employer sign' },
+  @{ Content = $i18n; Needle = '"rail.retailaim": "sejak Ogos 2023, Pakar Web Tindanan Penuh sejak Ogos 2025"'; Label = 'Bahasa Malaysia employer sign' },
   @{ Content = $chatbot; Needle = 'redesignated effective 1 Aug 2025'; Label = 'English instant chatbot answer' },
   @{ Content = $chatbot; Needle = 'ditukar penetapan jawatan berkuat kuasa 1 Ogos 2025'; Label = 'Bahasa Malaysia instant chatbot answer' },
   @{ Content = $resumeSource; Needle = '<span>Full Stack Web Specialist</span> <span>August 2025 to present</span>'; Label = 'Resume current role' },

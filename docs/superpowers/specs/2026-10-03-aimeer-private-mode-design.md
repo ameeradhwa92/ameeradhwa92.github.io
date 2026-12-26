@@ -3,6 +3,24 @@
 **Status:** shipped 2026-10-03. Supersedes the "on-device tier retired" part of
 `2026-10-02-aimeer-jev-decisions-design.md`; the cloud tier and Clef triage there are unchanged.
 
+> **2026-12-26: the file answers first, the model last.** With the real model on a real graphics card, the design
+> below still gave wrong answers that sounded right. Asked about Kubernetes, it said he had it. Asked about one project,
+> it answered with parts of another, and it joined the diploma to the wrong campus. Each sentence was checked against
+> *all* the facts together, so two true halves passed as one false whole.
+>
+> The order is now `plan()`: the salary answer, complete lists for questions about projects, the one line a question
+> is about, quoted. The model gets only what no line covers, and never a list or a yes/no question. `settle()` and
+> `checked()` replace `triage` and `cleanReply`: a sentence is shown only if one sentence of the file holds every word in
+> it that matters. Lines about the past don't count, nor do denials. A miss goes to a prepared answer on its topic, then to
+> the handoff. Answers are no longer streamed, because none is shown before it is checked, so the block caret is
+> gone. The whole reply has 45 s.
+>
+> Of 99 questions a recruiter might ask, the file answers 75 by itself, three get a prepared answer and 21 go to the
+> handoff. None of them needs the model, so Private mode answers nearly as well before the download as after it.
+>
+> Below, "Retrieval, triage and grounding", "Measured quality" and the table's third and fourth rows describe the
+> first design. Runtime, model, consent, privacy and motion are unchanged.
+
 ## Why bring it back
 
 The owner wants a local, private option back. The first one (WebLLM, Llama 3.2 1B) failed for
@@ -133,7 +151,6 @@ something that has just become true:
 
 Smaller beats:
 - On-device thinking shows square "bits" blinking (opacity only), not the cloud's bounce.
-- A block caret runs while tokens stream.
 - A settled on-device answer carries a small lock in its corner.
 - Switching off unlocks the padlock.
 - A failure shakes the box while the lock stays closed.

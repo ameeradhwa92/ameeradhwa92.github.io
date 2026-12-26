@@ -1,5 +1,8 @@
 # AIMeer focused JD matcher mode
 
+**Status:** retired 2026-12-26. The matcher is a section of the page now, not a panel in the chat
+(`2026-12-26-shelf-redesign-design.md`).
+
 ## Goal
 
 Give the JD matcher enough vertical space on narrow screens without changing the

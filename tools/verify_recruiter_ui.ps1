@@ -66,6 +66,18 @@ foreach ($id in $stableIds) {
   Assert-Match $index "id=`"$id`"" "Missing recruiter UI control id '$id' in index.html."
 }
 
+# The matcher is a section of the page and not a part of the chat panel: a recruiter uses it
+# without opening AIMeer, and closing the chat must not take the report away. Only the chip that
+# leads there stands in the chat.
+$matcher = [regex]::Match($index, '<section class="match" id="match" aria-labelledby="chat-jd-title">[\s\S]*?</section>').Value
+$chatPanel = [regex]::Match($index, '<section class="chat-panel" id="chat-panel"[\s\S]*?</section>').Value
+Assert-True ($matcher.Length -gt 0) 'The job matcher must be a section of the page: <section class="match" id="match" aria-labelledby="chat-jd-title">.'
+Assert-Contains $matcher 'id="chat-jd-title"' 'The heading of the match section'
+foreach ($id in ($stableIds | Where-Object { $_ -ne 'chat-jd-toggle' })) {
+  Assert-Contains $matcher "id=`"$id`"" 'The match section'
+}
+Assert-Contains $chatPanel 'id="chat-jd-toggle"' 'The chat panel'
+
 $requiredKeys = [regex]::Matches($index, 'data-i18n="(chat\.jd\.[^"]+)"') |
   ForEach-Object { $_.Groups[1].Value } |
   Sort-Object -Unique
@@ -84,31 +96,51 @@ $disclaimerMs = 'Ini ialah skor keserasian anggaran yang berasaskan hanya pada h
 Assert-Contains $index $disclaimerEn 'English disclaimer'
 Assert-Contains $i18n $disclaimerMs 'Bahasa Melayu disclaimer'
 Assert-Match $index 'id="chat-jd-disclaimer"[\s\S]*?This is an estimated compatibility score based only on the job description and Ameer''s published profile\.' 'Recruiter disclaimer element must contain the exact English disclaimer text.'
-Assert-Match $chatbot 'createJdNode\("p",\s*"chat-jd-result-disclaimer",\s*t\("jdDisclaimer"\)\)' 'chatbot.js must render the disclaimer again above every recruiter result.'
+Assert-Match $chatbot 'createJdNode\("p",\s*"chat-jd-result-disclaimer",\s*t\("jdDisclaimer"\)\)' 'chatbot.js must render the disclaimer again with every recruiter result.'
 Assert-Match $chatbot 'jdDisclaimer:\s*"This is an estimated compatibility score based only on the job description and Ameer''s published profile\.' 'chatbot.js must keep the exact English disclaimer text for dynamic result rendering.'
 
-# NOTE: this file is saved with a UTF-8 BOM on purpose. The '->' arrow glyph in the third
-# chip below is a non-ASCII character, and under Windows PowerShell 5.1's default ANSI
-# codepage fallback a BOM-less save can silently mangle it (the script would then compare
-# against a corrupted arrow and this assertion would go red for the wrong reason). If you
-# re-save this file, keep -Encoding UTF8 (or an editor that preserves the BOM) so the arrow
-# survives.
+# NOTE: this file is saved with a UTF-8 BOM on purpose. Windows PowerShell 5.1 reads a file
+# without one in the ANSI codepage and mangles every character outside ASCII, so copy with a
+# curly quote, a dash or an accent in it would be compared in a corrupted form and go red for
+# the wrong reason. If you re-save this file, keep -Encoding UTF8 (or an editor that preserves
+# the BOM).
 $expectedChips = @(
   'What''s Ameer''s strongest experience?',
   'Walk me through his cloud &amp; Azure work',
-  'Match a job description →'
+  'Match a job description'
 )
 
+# The whole label, from tag to tag: nothing may stand before or after these words.
 foreach ($chip in $expectedChips) {
-  Assert-Contains $index $chip 'AIMeer suggestion chip'
+  Assert-Contains $chatPanel ">$chip</button>" 'AIMeer suggestion chip'
 }
 
 Assert-Match $index '<button class="chat-jd-file-btn" id="chat-jd-file-trigger" type="button" aria-controls="chat-jd-file" data-i18n="chat\.jd\.fileAction">' 'Recruiter file chooser must be a focusable button that controls the hidden file input.'
 Assert-Match $chatbot 'jdFileTrigger\.addEventListener\("click",\s*function \(\)\s*\{\s*jdFile\.click\(\);\s*\}\);' 'chatbot.js must wire the visible recruiter file button to the hidden file input.'
 
-# (?:\?v=[^"]*)? tolerates the cache-busting tag so bumping ?v= on a deploy does
-# not break this assertion — the load ORDER is what matters here, not the query.
-Assert-Match $index '<script src="assets/js/i18n\.js(?:\?v=[^"]*)?" defer></script>\s*<script src="assets/js/main\.js(?:\?v=[^"]*)?" defer></script>\s*<script src="assets/js/jd-extractor\.js(?:\?v=[^"]*)?" defer></script>\s*<script src="assets/js/jd-matcher\.js(?:\?v=[^"]*)?" defer></script>\s*<script src="assets/js/jd-reasoning\.js(?:\?v=[^"]*)?" defer></script>\s*<script src="assets/js/chatbot\.js(?:\?v=[^"]*)?" defer></script>' 'JD extractor, matcher and reasoning scripts must load before chatbot.js.'
+# Every script the page loads, in order. The cache-busting tag is left out, so bumping ?v= on a
+# deploy does not break this: the load ORDER is what matters here, not the query.
+$scriptOrder = @(
+  'assets/js/i18n.js',
+  'assets/js/main.js',
+  'assets/js/jd-extractor.js',
+  'assets/js/jd-matcher.js',
+  'assets/js/jd-reasoning.js',
+  'assets/js/chatbot.js',
+  'assets/js/aimeer-local-core.js',
+  'assets/vendor/gsap/gsap.min.js',
+  'assets/js/shelf-core.js',
+  'assets/js/pack-art.js',
+  'assets/js/shop.js',
+  'assets/js/demos.js',
+  'assets/js/motion.js'
+)
+$scriptTags = @([regex]::Matches(($index -replace '<!--[\s\S]*?-->', ''), '<script\b[^>]*\bsrc="([^"?]+)[^"]*"[^>]*>'))
+$loadedScripts = @($scriptTags | ForEach-Object { $_.Groups[1].Value })
+Assert-True (($loadedScripts -join ', ') -ceq ($scriptOrder -join ', ')) "The scripts must load in this order: $($scriptOrder -join ', '); found: $($loadedScripts -join ', ')"
+foreach ($tag in $scriptTags) {
+  Assert-True ($tag.Value -match '\sdefer>$') "Every script must be deferred, or it runs before the page is there and out of order: $($tag.Value)"
+}
 
 # The cache-busting tag must be consistent across every versioned asset, or a
 # deploy refreshes some files and serves others stale — the confusing half-updated
@@ -134,12 +166,15 @@ $reducedMotionBlocks = @([regex]::Matches($css, '@media \(prefers-reduced-motion
 Assert-True ($reducedMotionBlocks.Count -gt 0) 'style.css must carry at least one prefers-reduced-motion block.'
 
 $motionSelectors = @{
-  '.chat-jd-progress-bar' = 'the recruiter progress bar'
-  '.chat-msg'             = 'the chat bubble entrance'
-  '.chat-typing i'        = 'the typing dots'
+  '.chat-jd-progress-bar'             = 'the recruiter progress bar'
+  '.chat-msg'                         = 'the chat bubble entrance'
+  '.chat-typing i'                    = 'the typing dots'
+  '.carton.opened :is(.label, .demo)' = 'the unfolding of a carton'
 }
 foreach ($selector in $motionSelectors.Keys) {
-  $pattern = [regex]::Escape($selector) + '[^}]*animation:\s*none'
+  # The whole selector, alone or in a list: ".chat-msg" must not be satisfied by a rule for
+  # ".chat-msg-local.is-streaming::after", nor ".chat-typing i" by one for ".thinking .chat-typing i".
+  $pattern = '(?:[{},]|\*/)\s*' + [regex]::Escape($selector) + '\s*(?:,[^{}]*)?\{[^}]*animation:\s*none'
   $disabled = $false
   foreach ($block in $reducedMotionBlocks) {
     if ($block.Value -match $pattern) { $disabled = $true }

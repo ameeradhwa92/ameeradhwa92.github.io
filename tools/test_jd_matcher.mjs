@@ -168,7 +168,7 @@ test("uses a real gaps bucket for explicitly unmet profile-addressable requireme
   assert.ok(result.strongMatches.some((match) => match.term === "5+ years"));
   assert.equal(result.gaps.some((match) => match.term === "5+ years"), false);
   assert.ok(result.unverified.some((match) => /cobol/i.test(match.term)));
-  assert.equal(result.gaps.some((match) => match.term === "Cobol"), false);
+  assert.equal(result.gaps.some((match) => /cobol/i.test(match.term)), false);
 });
 
 test("prefers professional evidence for mixed-source skills such as PHP and Android", () => {
@@ -215,6 +215,7 @@ test("does not surface salary details from recruiter prompts", () => {
   const result = scoreText(`
     Required Skills
     ASP.NET Core
+    State your salary expectations and current pay
 
     Responsibilities
     Please include your salary expectations and current compensation.
@@ -259,7 +260,7 @@ test("retains technology and tenure requirements from the same prose line", () =
   `);
 
   assert.ok(result.strongMatches.some((match) => match.term === "React"));
-  assert.ok(result.strongMatches.some((match) => match.term === "5+ years"));
+  assert.ok(result.partialMatches.some((match) => match.term === "5+ years of React"), "his years of React are not published");
 });
 
 test("finds every technology in multi-technology prose", () => {
@@ -330,8 +331,8 @@ test("calibrates a Laravel enterprise JD without counting employer questions or 
   assert.notEqual(result.confidence.label, "low");
   assert.ok(allTerms.includes("Laravel"));
   assert.ok(allTerms.includes("5 years"));
-  assert.ok(allTerms.includes("2 years"));
-  const laravelDuration = [...result.strongMatches, ...result.partialMatches].find((match) => match.term === "2 years");
+  assert.ok(allTerms.includes("2 years of Laravel"));
+  const laravelDuration = [...result.strongMatches, ...result.partialMatches].find((match) => match.term === "2 years of Laravel");
   assert.ok(laravelDuration);
   assert.equal(laravelDuration.classification, "partial");
   assert.match(laravelDuration.label, /duration is not published/i);

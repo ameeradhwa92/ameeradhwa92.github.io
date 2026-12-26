@@ -1,40 +1,41 @@
 # ameeradhwa92.github.io
 
-Personal portfolio of **Ameer Adhwa Bin Mohamad** — Full Stack Web Specialist
-(ASP.NET Core · React · Azure DevOps · Multi-Tenant SaaS · Mobile).
+Portfolio of **Ameer Adhwa Bin Mohamad**, Full Stack Web Specialist in Shah Alam, Malaysia.
 
-A single scrollable career timeline, 2010 → today: from a Diploma in Computer
-Science at UiTM Dungun to building **RetailAIM® Plus**, a multi-tenant SaaS
-platform serving 20+ FMCG brands across Southeast Asia — and, newest, the **RetailAIM IR**
-platform, shown through its IR Workforce screens (demo mode) with the product survey's 3D
-pack floating over them. A scroll-scrubbed globe traces the route, and **AIMeer**, an AI
-twin, answers questions about the career and matches a recruiter's job description against
-the published profile.
+His newest work is software that finds every product in a photo of a shop shelf, so the portfolio is a
+shop shelf and his 22 projects are the products. Pick one up to read its label, pick a skill to see where he
+used it, or paste a job description and get a report on what he has done before, what is close and what is
+missing. **AIMeer**, a chatbot, answers questions from the same facts. English and Bahasa Melayu, light and dark.
 
 **Live:** https://ameeradhwa92.github.io/
 
 ## Structure
 
 ```
-index.html              The entire one-page site (English copy lives in the markup)
-assets/css/style.css    All styling — Monsoon palette (indigo night / lilac day) as CSS custom properties
-assets/js/main.js       Theme, language, progress bar, self-drawing timeline spine, reveals
-assets/js/i18n.js       Bahasa Melayu strings
-assets/js/motion.js     GSAP choreography — split-line headings, stacked chapters, cursor, marquees
-assets/js/ir-*.js       RetailAIM IR showcase (pure rules + DOM/three.js survey pack)
-assets/js/route-globe*  Route globe (pure core + three.js adapter)
-assets/js/chatbot.js    AIMeer chat — instant answers plus the cloud Worker
-assets/js/jd-*.js       AIMeer's recruiter JD matcher (extract, keyword-match, cloud reasoning)
-assets/data/            AIMeer knowledge base, recruiter evidence profile, globe coastlines
-assets/vendor/          Self-hosted GSAP, three.js, PDF.js, JSZip (pins in assets/vendor/README.md)
-assets/img/             Profile photo, real project screenshots, globe posters
-assets/fonts/           Self-hosted Fraunces (no CDN — the page renders fully offline)
-assets/resume/          Downloadable résumé (PDF)
+index.html              The whole page: every section, the English words, the 22 projects
+assets/css/style.css    All styling
+assets/js/main.js       Language, theme, menu, certificates, headings that fill their line
+assets/js/i18n.js       Bahasa Melayu words
+assets/js/shelf-core.js, pack-art.js, shop.js, shelf-3d.js
+                        The shelf: rules, painter, behaviour, and the 3D version (three.js)
+assets/js/demos.js      The four unpacked projects
+assets/js/motion.js     GSAP scenes: year blocks, cartons, the receipt
+assets/js/jd-*.js       The job matcher: read a posting, match it, check the cloud's answer
+assets/js/chatbot.js    AIMeer and the match report
+assets/js/aimeer-local-*.js
+                        Private mode: a small model in the visitor's own browser
+assets/data/            AIMeer's knowledge file and the evidence the matcher may cite
+assets/img/             Photos, project screenshots, logos
+assets/fonts/           Archivo, self-hosted
+assets/vendor/          GSAP, three.js, PDF.js, JSZip, Transformers.js (pins in its README)
+assets/resume/          The résumé (PDF)
 cloud/                  Cloudflare Worker for AIMeer's AI tier (deployed by hand, see cloud/README.md)
 tests/, tools/          node --test suite plus extra harnesses (see CLAUDE.md, "Running locally")
-docs/                   Design specs, mockups, résumé source (not part of the published page)
+docs/                   Design records and the résumé's source (not part of the published page)
 ```
 
-Hand-built static HTML/CSS/JS — no frameworks, no build step; libraries are vendored, not fetched. Published from
-the repo root by GitHub Pages (`.nojekyll` disables Jekyll processing). Contributor and agent guidance is in
-`CLAUDE.md`.
+Hand-built static HTML, CSS and JavaScript: no framework, no build step, and libraries are vendored, not fetched.
+GitHub Pages publishes the repo root (`.nojekyll` disables Jekyll processing). Guidance for contributors and coding
+agents is in `CLAUDE.md`.
+
+Logos and product names belong to their owners and are shown only to identify the projects.
