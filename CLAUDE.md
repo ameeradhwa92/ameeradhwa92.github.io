@@ -362,5 +362,5 @@ msedge --headless --disable-gpu --no-pdf-header-footer \
 ```
 
 The page has no photo. It loads Archivo from `assets/fonts/archivo-latin.woff2` by a relative path, so
-render it from inside the repo. After rendering, check that the PDF is still two pages and that its text
-copies out in reading order: applicant-tracking systems read the text layer, not the layout.
+render it from inside the repo. After rendering, check that the PDF is still two full pages and that its text
+copies out in reading order with its spaces (kerning is off because it swallowed them; `pdftotext` shows it): applicant-tracking systems read the text layer, not the layout.

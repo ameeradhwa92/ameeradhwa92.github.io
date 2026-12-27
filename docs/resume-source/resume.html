@@ -11,19 +11,19 @@
 /* One column, real text, plain headings: hiring software reads it top to bottom, and so does a person. */
 @font-face { font-family: Archivo; src: url(../../assets/fonts/archivo-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
 :root { --ink: #15302B; --soft: #48625B; --butter: #FFD23F; --rail: #1D5147; }
-* { box-sizing: border-box; } body { margin: 0; background: #DDE6E3; color: var(--ink); font: 450 9.6pt/1.42 Archivo, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+* { box-sizing: border-box; } body { margin: 0; background: #DDE6E3; color: var(--ink); font: 450 9.2pt/1.38 Archivo, Arial, sans-serif; font-kerning: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; } ul { list-style: square; padding-left: 4.4mm; } li::marker { color: var(--rail); } a { color: inherit; text-decoration-thickness: .7px; text-underline-offset: 2px; }
 .sheet { width: 210mm; min-height: 297mm; margin: 32px auto 60px; background: #fff; box-shadow: 0 24px 60px -30px rgb(6 26 21 / .5); }
-.in { padding: 0 17mm; }
-header { background: var(--butter); padding: 12mm 0 7mm; }
-h1 { font-weight: 840; font-size: 38.6pt; font-stretch: 93%; line-height: 1; letter-spacing: -.03em; white-space: nowrap; margin-left: -.6mm; }
-.title { font-weight: 760; font-size: 15pt; line-height: 1.2; margin-top: 2mm; letter-spacing: -.01em; } .contact { margin-top: 2.6mm; font-weight: 520; font-size: 9.4pt; line-height: 1.55; } .contact a { text-decoration: none; }
-section { margin-top: 5.4mm; } h2 { font-weight: 840; font-size: 13pt; line-height: 1; letter-spacing: -.015em; border-top: 1.9mm solid var(--rail); padding-top: 2.3mm; margin-bottom: 2.2mm; break-after: avoid; }
+.in { padding: 0 15.5mm; }
+header { background: var(--butter); padding: 9.5mm 0 5.5mm; }
+h1 { font-weight: 840; font-size: 38.6pt; font-stretch: 93%; line-height: 1; letter-spacing: -.03em; word-spacing: .06em; white-space: nowrap; margin-left: -.6mm; }
+.title { font-weight: 760; font-size: 15pt; line-height: 1.2; margin-top: 2mm; } .contact { margin-top: 2.6mm; font-weight: 520; font-size: 9.4pt; line-height: 1.55; } .contact a { text-decoration: none; }
+section { margin-top: 4.6mm; } h2 { font-weight: 840; font-size: 13pt; line-height: 1; border-top: 1.9mm solid var(--rail); padding-top: 2.3mm; margin-bottom: 2.2mm; break-after: avoid; }
 h3 { font-size: 10.8pt; font-weight: 800; line-height: 1.25; break-after: avoid; } .role { display: flex; justify-content: space-between; gap: 8mm; font-weight: 650; break-after: avoid; } .role span:last-child { color: var(--soft); white-space: nowrap; }
-.job + .job { margin-top: 3.6mm; padding-top: 3mm; border-top: .3mm solid rgb(21 48 43 / .35); } .job ul { margin-top: 1.3mm; } li { break-inside: avoid; } li + li { margin-top: 1mm; } b { font-weight: 780; }
-.skills p + p, .projects p + p { margin-top: 1.1mm; } .projects p { break-inside: avoid; }
-@page { size: A4; margin: 13mm 0 11mm; } @page :first { margin-top: 0; }
-@media print { body { background: #fff; } .sheet { width: auto; min-height: 0; margin: 0; box-shadow: none; } }
+.job + .job { margin-top: 3mm; padding-top: 2.5mm; border-top: .3mm solid rgb(21 48 43 / .35); } .job ul { margin-top: 1.3mm; } li { break-inside: avoid; } li + li { margin-top: .8mm; } b { font-weight: 780; }
+.skills p + p { margin-top: 1.1mm; } .skills p { break-inside: avoid; } .top { margin-top: 1.6mm; } .lead { margin-top: 1mm; }
+@page { size: A4; margin: 11mm 0 9mm; } @page :first { margin-top: 0; }
+@media print { body { background: #fff; } .sheet { width: auto; min-height: 0; margin: 0; box-shadow: none; } footer { display: none; } }
 @media screen and (max-width: 820px) { body { font-size: 15px; } .sheet { width: auto; margin: 0; } .in { padding: 0 18px; } h1 { font-size: 10.4vw; white-space: normal; } .title { font-size: 19px; } .contact { font-size: 15px; } h2 { font-size: 20px; } h3 { font-size: 17px; } .role { display: block; } .role span { display: block; } ul { padding-left: 18px; } footer { height: 40px; } }
 </style>
 </head>
@@ -36,7 +36,13 @@ h3 { font-size: 10.8pt; font-weight: 800; line-height: 1.25; break-after: avoid;
   </div></header>
   <div class="in">
     <section><h2>Summary</h2>
-      <p>Full stack developer with more than 12 years in web and mobile systems for consumer brands and Malaysian government agencies. Now building an image recognition platform that finds products in photos of shop shelves, with detection running in the browser. Main developer of the Abbott CRM rebuild in React and .NET 10, and consultant to the team behind RetailAIM Plus, a multi-tenant platform used by more than 20 brands in four countries.</p></section>
+      <p>Full stack developer with more than 12 years in web and mobile systems, from licensing and customs for Malaysian government agencies to retail platforms for consumer brands. Works across the whole job: requirements, database, back end, web and mobile front ends, release and support. Now main developer of an image recognition platform that finds products in photos of shop shelves.</p>
+      <ul class="top">
+        <li><b>More than 15 systems for government agencies and ports</b>, covering licences, certification, customs and payments.</li>
+        <li><b>More than 100,000 downloads</b> on Google Play for SIRIM’s Check Your Label, rebuilt in Flutter in 2026.</li>
+        <li><b>More than 20 consumer brands in four countries</b> on RetailAIM Plus, first as main developer, now as consultant.</li>
+        <li><b>Better ways of working:</b> brought Git and Flutter to TRM Nett Systems, and automated Azure releases to RetailAIM.</li>
+      </ul></section>
 
     <section><h2>Experience</h2>
       <div class="job"><h3>RetailAIM Malaysia Sdn. Bhd., Kuala Lumpur</h3>
@@ -44,50 +50,55 @@ h3 { font-size: 10.8pt; font-weight: 800; line-height: 1.25; break-after: avoid;
         <p class="role"><span>Web Application Developer (as Always Marketing (M) Sdn. Bhd.)</span> <span>August 2023 to July 2025</span></p>
         <ul>
           <li><b>Shelf image recognition, in development.</b> Main developer since September 2026 of a platform that finds products in shelf photos and gives reviewers the tools to check, correct and appeal the results. Detection runs on the reviewer’s own graphics card, and every result can be traced to a model version. Python, FastAPI, PostgreSQL, Rust, TypeScript, ONNX Runtime Web, WebGPU.</li>
-          <li><b>Abbott CRM, live.</b> Main developer of the 2026 rebuild, from an older ASP.NET site to an installable React app with a .NET 10 API and Bicep infrastructure. Each registration follows a conditional chain of up to 14 Salesforce calls, with a retry queue and a nightly report.</li>
-          <li><b>RetailAIM Plus, live.</b> Former main developer, now a consultant to the team. Multi-tenant ASP.NET Core platform for shop visits, orders, stock takes and promoters, live in Malaysia, Singapore, Thailand and the Philippines. Moved the business rules of five modules from stored procedures into Entity Framework.</li>
-          <li><b>BackOffice and QuickView, live.</b> Extended two ASP.NET Web Forms portals for clients, products and promoter schedules, with T-SQL stored procedures, RDLC reports, jQuery and Bootstrap.</li>
+          <li><b>Abbott CRM, live.</b> Main developer of the 2026 rebuild, from an older ASP.NET site to an installable React app with a .NET 10 API and Bicep infrastructure. Each registration follows a conditional chain of up to 14 Salesforce calls, with duplicate checks, WhatsApp codes, a retry queue and a nightly report.</li>
+          <li><b>RetailAIM Plus, live.</b> Former main developer, now a consultant to the team. Multi-tenant ASP.NET Core platform for shop visits, orders, stock takes and promoters, live in Malaysia, Singapore, Thailand and the Philippines. Moved the business rules of five modules from stored procedures into Entity Framework. <a href="https://www.retailaim.com">www.retailaim.com</a></li>
           <li><b>Promoter Payment System, live.</b> Built five-level approval, attendance and payslips, with bulk payment files for Maybank. It replaced a manual Excel process.</li>
-          <li><b>Plus BackOffice, in development.</b> Built the journey-planning module in React, TypeScript and FastAPI.</li>
-          <li><b>Delivery.</b> Set up Azure DevOps pipelines with pull-request approval and staging and production slots. Runs AI coding agents under one written rulebook, with guard hooks and automated tests.</li>
+          <li><b>BackOffice and QuickView, live.</b> Extended two ASP.NET Web Forms portals for clients, products and promoter schedules, with T-SQL stored procedures, RDLC reports, jQuery and Bootstrap.</li>
+          <li><b>Plus BackOffice, in development.</b> Built the journey-planning module, which sets the shops each merchandiser visits, in React, TypeScript and FastAPI.</li>
+          <li><b>Integrations and delivery.</b> Built the REST and SOAP web services that link the mobile app to AutoCount accounting. Set up Azure DevOps pipelines with pull-request approval and staging and production slots. Runs AI coding agents under one written rulebook, with guard hooks and automated tests.</li>
         </ul></div>
+      <div class="job"><h3>Freelance, for SIRIM QAS International</h3>
+        <p class="role"><span>Mobile Application Developer</span> <span>2026 to present</span></p>
+        <ul><li><b>Check Your Label, live.</b> Rebuilt the separate Android and iOS apps as one Flutter app, with updates since. Shoppers check whether a product is certified in five ways, in English, Malay, Chinese or Tamil. Version 4.1 reached both stores in December 2026. Dart, Riverpod, SOAP, GitHub Actions, Xcode Cloud. <a href="https://apps.apple.com/my/app/check-your-label/id946294548">App Store</a>, <a href="https://play.google.com/store/apps/details?id=sirim.ecommpublic">Google Play</a></li></ul></div>
       <div class="job"><h3>NCS Global Technology Sdn. Bhd., remote contract</h3>
         <p class="role"><span>Android and iOS Developer</span> <span>February 2023 to August 2023</span></p>
-        <ul><li>Built features for Motorola Solutions’ public-safety Android app under strict security and test-coverage rules. Took part in code review and incident response.</li></ul></div>
+        <ul><li>Built features for Motorola Solutions’ public-safety Android app in Kotlin and Java, under strict security rules and with high JUnit test coverage. Took part in code review and incident response.</li></ul></div>
       <div class="job"><h3>TRM Nett Systems (M) Sdn. Bhd., Petaling Jaya</h3>
         <p class="role"><span>Web and Mobile Application Developer, junior to senior</span> <span>March 2015 to January 2023</span></p>
+        <p class="lead">Nearly eight years of web, Android and iOS systems for government agencies, ports and private clients.</p>
         <ul>
-          <li>Delivered more than 15 systems for government agencies and ports, including CIDB, SPAN, SIRIM, LPPEH, Port Klang Authority and Royal Malaysian Customs.</li>
-          <li>Built licensing systems with several approval levels, online payment and checks against SSM and CIDB records.</li>
-          <li>Built Service 73, a team-tracking app with geofences, job assignment and push notifications, published on Google Play and the App Store.</li>
-          <li>Introduced Flutter, first in production for Senai Airport City, and moved the company from ZIP backups to Git.</li>
+          <li><b>SPAN eCLAPS, live.</b> Licences and permits for the national water services regulator, in Laravel, with SenangPay payments, PDF certificates and checks against SSM, DAPAT, SAGA and CIDB records. <a href="https://eclaps.span.gov.my">eclaps.span.gov.my</a></li>
+          <li><b>CIDB CCPM, live.</b> Certification of construction products through several rounds of checking, with online payment, a list of blacklisted companies and an Android app for officers on site. <a href="https://ccpm.cidb.gov.my">ccpm.cidb.gov.my</a></li>
+          <li><b>LPPEH, live.</b> Licensing, approvals and reports for the board of valuers and estate agents, in ASP.NET, VB.NET and SQL Server, plus a public Android and iOS app to check who is registered. <a href="https://lpeph.gov.my">lpeph.gov.my</a></li>
+          <li><b>MARii EEV Label, live.</b> Star ratings for energy-efficient vehicles, with eGHL payments and PDF reports that anyone can verify by QR code. <a href="https://eev.marii.my">eev.marii.my</a></li>
+          <li><b>Kastam eCAF, live on a private network.</b> Electronic forms for Royal Malaysian Customs at Port Klang’s free zone, North Port and Westport, with QR-coded forms.</li>
+          <li><b>Port Klang eDCFZ, live.</b> Android and iOS app for dangerous-cargo declarations, with live ship call numbers and status alerts. <a href="https://edcfz.pka.gov.my">edcfz.pka.gov.my</a></li>
+          <li><b>PKFZ PIMS, live.</b> Tracks goods in and out of the Port Klang free zone, with declaration status and vessel details on a phone, in ASP.NET, Android and iOS. <a href="https://pkfz.com">pkfz.com</a></li>
+          <li><b>SIRIM Check Your Label.</b> Developed the original Android and iOS apps, which look up a label, serial or IMEI number.</li>
+          <li><b>Service 73.</b> Team-tracking app with live locations, geofences, job assignment, mileage claims and push notifications, published on Google Play and the App Store.</li>
+          <li><b>ClinicPlus.</b> Clinic management with patients, drugs, queues, panel pricing, invoices and Crystal Reports.</li>
+          <li><b>CIDB Contractor4U.</b> Android and iOS app that matched homeowners with registered contractors for quotes and job tracking.</li>
+          <li><b>Team practice.</b> Introduced Flutter, first in production for Senai Airport City, where one codebase replaced two apps. Moved the company from ZIP backups to Git.</li>
         </ul></div>
       <div class="job"><h3>MyEMRO Sdn. Bhd., Kuala Lumpur</h3>
         <p class="role"><span>Web Application Developer</span> <span>September 2013 to August 2014</span></p>
-        <ul><li>Developed aircraft maintenance scheduling in Ruby on Rails, covering thousands of records per aircraft.</li></ul></div>
+        <ul><li>Developed a scheduling system for aircraft maintenance, repair and overhaul in Ruby on Rails and MySQL, covering thousands of records per aircraft.</li></ul></div>
     </section>
-
-    <section><h2>Education</h2>
-      <div><h3>Bachelor of Information Technology (Hons.), Intelligent Systems Engineering</h3><p class="role"><span>UiTM Shah Alam</span> <span>2013 to 2016</span></p><p>Final-year project: an Android app that reads road tax stickers through the camera, using Tesseract OCR.</p></div>
-      <div style="margin-top:2.4mm"><h3>Diploma in Computer Science</h3><p class="role"><span>UiTM Dungun</span> <span>2010 to 2013</span></p></div>
-    </section>
-
-    <section class="projects"><h2>Public work you can open</h2>
-      <p><b>Check Your Label</b>, SIRIM QAS International. Tells shoppers whether a product is certified. Rebuilt in Flutter in 2026 and maintained as a freelancer. More than 100,000 downloads on Google Play. <a href="https://apps.apple.com/my/app/check-your-label/id946294548">App Store</a></p>
-      <p><b>SPAN eCLAPS</b>. Licences and permits for the water services regulator, in Laravel. <a href="https://eclaps.span.gov.my">eclaps.span.gov.my</a></p>
-      <p><b>CIDB CCPM</b>. Certification of construction products, with an Android app for site officers. <a href="https://ccpm.cidb.gov.my">ccpm.cidb.gov.my</a></p>
-      <p><b>MARii EEV Label</b>. Star ratings for energy-efficient vehicles, with reports verified by QR code. <a href="https://eev.marii.my">eev.marii.my</a></p>
-      <p><b>Port Klang eDCFZ</b>. Dangerous-cargo declarations on Android and iOS. <a href="https://edcfz.pka.gov.my">edcfz.pka.gov.my</a></p></section>
 
     <section class="skills"><h2>Skills</h2>
-      <p><b>Languages:</b> C#, TypeScript, JavaScript, Python, SQL, Dart, Kotlin, Java, Swift, PHP, Rust</p>
-      <p><b>Web:</b> ASP.NET Core, ASP.NET MVC and Web Forms, .NET 10, Entity Framework, LINQ, FastAPI, React, HTML, CSS, jQuery, Bootstrap, htmx, Laravel, REST and SOAP APIs, GSAP, three.js</p>
-      <p><b>Mobile:</b> Flutter, native Android, native iOS</p>
+      <p><b>Languages:</b> C#, TypeScript, JavaScript, Python, SQL, Dart, Kotlin, Java, Swift, PHP, VB.NET, Rust</p>
+      <p><b>Web:</b> ASP.NET Core, ASP.NET MVC and Web Forms, .NET 10, Entity Framework, LINQ, FastAPI, Laravel, REST and SOAP APIs, React, React Query, Vite, Tailwind CSS, HTML, CSS, jQuery, Bootstrap, DevExpress, htmx, Svelte, GSAP, three.js</p>
+      <p><b>Mobile:</b> Flutter, native Android, native iOS, Ionic, releases on Google Play and the App Store</p>
       <p><b>Data:</b> SQL Server, T-SQL stored procedures, Azure SQL, PostgreSQL, MySQL, SQLite, RDLC and Crystal Reports</p>
-      <p><b>Cloud and delivery:</b> Azure App Service, Azure DevOps, Bicep, GitHub Actions, Playwright, Git</p>
-      <p><b>Computer vision:</b> ONNX Runtime Web, WebGPU, Tesseract OCR</p>
+      <p><b>Cloud, delivery and testing:</b> Azure App Service, Azure DevOps, Bicep, GitHub Actions, Git, Playwright, xUnit, JUnit</p>
+      <p><b>Computer vision and AI tools:</b> ONNX Runtime Web, WebGPU, Tesseract OCR, Claude Code, Codex</p>
       <p><b>Integrations:</b> Salesforce, SAP, AutoCount, WhatsApp Business, SenangPay, eGHL, iPay88, PayPal, Firebase</p>
       <p><b>Spoken:</b> Malay (native), English (professional)</p></section>
+
+    <section><h2>Education</h2>
+      <div><h3>Bachelor of Information Technology (Hons.), Intelligent Systems Engineering</h3><p class="role"><span>UiTM Shah Alam</span> <span>2013 to 2016</span></p><p>Studied artificial intelligence, neural networks, data mining and algorithms. Final-year project: an Android app that reads road tax stickers through the camera, using Tesseract OCR.</p></div>
+      <div style="margin-top:2.4mm"><h3>Diploma in Computer Science</h3><p class="role"><span>UiTM Dungun</span> <span>2010 to 2013</span></p><p>Studied programming, databases, operating systems and networking. Final-year project: a bus ticketing system in PHP.</p></div>
+    </section>
     <footer style="height:9mm"></footer>
   </div>
 </main>
