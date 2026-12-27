@@ -257,13 +257,15 @@ each requirement, how it was scored.
 - **What the profile proves keeps the level of its proof, whatever the AI says** (`contradictsProof` in
   `jd-reasoning.js`); the AI's doubt shows only in the confidence, which such a requirement never pulls below
   medium in the report's headline. The Worker does the same with a denial (`provenByKeywords`) and writes the
-  paragraph from the same levels (`levelForNarrative`). What counts as proven is one rule in two files, and a test
-  compares them. Years of experience are arithmetic on published dates and cite `professional.career-tenure`, but only years of
+  paragraph from the same lists (`levelForNarrative` there and `sectionOf` in
+  `jd-reasoning.js` are one rule). What counts as proven is one rule in two files too, and tests compare both. Years of experience are arithmetic on published dates and cite `professional.career-tenure`, but only years of
   his own trade: "8 years of Python" is close and "5 years of nursing" is not shown (`subjectOfYears`). What the
   profile does not prove is at most close, whatever the AI says; the browser and the Worker both hold that rule.
-- **The paragraph's brief is ordered and complete**: technologies and years first, communication and studies last
-  (`inNarrativeOrder`), the projects behind each skill from the profile (`skillEvidence`), and the gaps beyond the
-  twelve (`gapsNotJudged`), so that it cannot say nothing is missing when the report below names something.
+- **The AI writes what he has done; code names what is missing.** The brief holds only what is done or close:
+  technologies and years first, communication and studies last (`inNarrativeOrder`), with the projects behind each
+  skill from the profile (`skillEvidence`). `gapSentence` adds the gaps, those beyond the twelve included
+  (`gapsNotJudged`), and `onlyWhatHeHas` drops a sentence that denies something or states unproven years. Left to the
+  model, live reports had an empty gap list, vague gaps and years he never claimed.
 - **A degree line is one requirement** (`joinQualifications`): the commas list the fields that would do. Of a choice
   of levels the lower one is enough, and a degree in another field is close, not done.
 - `OTHER_TECHNOLOGIES` in `jd-matcher.js` names common technologies the profile lacks, so that a gap is reported

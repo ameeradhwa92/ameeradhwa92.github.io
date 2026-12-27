@@ -2357,16 +2357,94 @@ test('the paragraph is written from the corrected decisions: nothing proven is c
       [
         ['5+ years', 'direct-professional'],
         ['C#', 'direct-professional'],
-        ['SQL Server', 'direct-professional'],
-        ['Kubernetes', denial]
+        ['SQL Server', 'direct-professional']
       ],
       `Clef says ${denial} for all four`
     );
-    for (const item of told.slice(0, 3)) assert.notEqual(item.evidence, '', `${item.requirement} comes with its proof`);
+    for (const item of told) assert.notEqual(item.evidence, '', `${item.requirement} comes with its proof`);
 
     /* without the text model the paragraph is a template over the same decisions */
     const { reasoning } = await decide(posting, { clef, narrative: new Error('llm down') });
     assert.match(reasoning.narrative, /covers 3 of 4 requirements \(5\+ years, C#, SQL Server\)/);
+  }
+});
+
+/* sectionOf in assets/js/jd-reasoning.js and levelForNarrative in the Worker are one rule in two files. A live report
+   called communication "not shown" above a list that had it as close (2026-12-27). */
+test('the paragraph calls missing exactly what the report lists as missing', async () => {
+  const levels = ['direct-professional', 'adjacent-professional', 'transferable-professional', 'academic-foundation',
+    'learning-bridge', 'explicit-gap', 'unverified'];
+  const grid = [];
+  for (const classification of ['strong', 'partial', 'gap', 'unverified']) {
+    for (const evidenceType of ['professional', 'academic', 'user-provided', 'unverified']) {
+      for (const [category, prefix] of [['coreTechnologies', 'core-technologies'], ['educationCoursework', 'education-coursework']]) {
+        for (const years of [null, 5]) {
+          for (const level of levels) {
+            grid.push({
+              id: `req-${prefix}-${classification}-${evidenceType}-${years || 'no'}-${level}`,
+              term: [classification, evidenceType, category, years ? 'hands-on years' : 'no years', level].join(', '),
+              original: 'A requirement',
+              strength: 'required',
+              category,
+              yearsRequired: years,
+              specificHandsOn: years !== null,
+              classification,
+              evidenceType,
+              evidenceRefs: []
+            });
+          }
+        }
+      }
+    }
+  }
+  const clef = clefAnswerer((name, question, payload) => {
+    const [kind, index] = name.split('_');
+    if (kind !== 'level' && kind !== 'evidence') return undefined;
+    const level = payload.state.requirements[index].requirement.split(', ').pop();
+    if (kind === 'level') return choice(level, 0.95);
+    return choice(level === 'academic-foundation' ? 'academic.intelligent-systems' : 'professional.azure-delivery', 0.9);
+  });
+  const missing = ['explicit-gap', 'learning-bridge', 'unverified'];
+  const seen = { missing: 0, shown: 0 };
+  for (let start = 0; start < grid.length; start += 14) {
+    const requirements = grid.slice(start, start + 14);
+    const request = buildDecideRequest();
+    request.deterministicInput.requirements = requirements;
+    const result = await callWorker(request, { freshWorker: true, aiImpl: decideAi({ clef }) });
+    assert.equal(result.status, 200, JSON.stringify(result.json));
+
+    const { harness, decisionInput } = browserCheck(buildDecideRequest(), result.json);
+    const { sections } = harness.JDReasoning.mergeResult({ score: 50, categories: {} }, JSON.parse(result.json.reasoning),
+      { requirements, evidenceRegistry: decisionInput.evidenceRegistry });
+    const listedMissing = new Set([...sections.explicitGaps, ...sections.unverifiedRequirements].map((item) => item.term));
+    const told = result.aiCalls.some((call) => !isClef(call.model)) ? decisionsForNarrative(result.aiCalls) : [];
+    /* a degree goes in without the posting's title, so those are counted */
+    const studies = requirements.filter((item) => item.category === 'educationCoursework');
+    assert.equal(told.filter((item) => item.requirement === 'Qualifications').length,
+      studies.filter((item) => !listedMissing.has(item.term)).length, studies.map((item) => item.term).join('; '));
+    for (const { term, category } of requirements) {
+      if (category !== 'educationCoursework') assert.equal(told.some((item) => item.requirement === term), !listedMissing.has(term), term);
+      seen[listedMissing.has(term) ? 'missing' : 'shown'] += 1;
+    }
+    for (const item of told) assert.ok(!missing.includes(item.decision), item.requirement);
+  }
+  assert.ok(seen.missing > 50 && seen.shown > 50, JSON.stringify(seen));
+});
+
+test('communication that Clef cannot place is close in the paragraph, with what the profile says about it', async () => {
+  const posting = 'Requirements:\n- C#\n- Kubernetes\n- Good communication skills\n';
+  for (const denial of ['explicit-gap', 'unverified']) {
+    const clef = clefByTerm({
+      Communication: { level: choice(denial, 0.9), evidence: noEvidence },
+      Kubernetes: { level: choice('explicit-gap', 0.9), evidence: noEvidence }
+    });
+    const { aiCalls } = await decide(posting, { clef });
+    const brief = narrativeBrief(aiCalls);
+    assert.ok(!brief.decisions.some((item) => item.requirement === 'Kubernetes'), 'code names the gaps');
+    const told = brief.decisions.find((item) => item.requirement === 'Communication');
+    assert.deepEqual(told, { requirement: 'Communication', decision: 'partly-shown', evidence: 'Works in English and Bahasa Malaysia' });
+    const { reasoning } = await decide(posting, { clef, narrative: new Error('llm down') });
+    assert.match(reasoning.narrative, /Not shown in his published profile: Kubernetes\./);
   }
 });
 
@@ -2383,24 +2461,22 @@ test('the paragraph is about what the job is made of first, names the projects, 
   const brief = narrativeBrief((await decide(posting)).aiCalls);
   assert.deepEqual(
     brief.decisions.map((item) => item.requirement),
-    ['5+ years', 'C#', 'Kubernetes', 'Flutter', 'Stakeholder collaboration', "Bachelor's degree in Computer Science", 'English'],
+    ['5+ years', 'C#', 'Kubernetes', 'Flutter', 'Stakeholder collaboration', 'Qualifications', 'English'],
     'technologies and years, the optional ones, then communication and studies'
   );
   const evidence = Object.fromEntries(brief.decisions.map((item) => [item.requirement, item.evidence]));
   assert.match(evidence['C#'], /^RetailAIM Plus; Abbott CRM Platform/);
   assert.match(evidence.Flutter, /^SIRIM Check Your Label/);
   assert.match(evidence['5+ years'], /12 years/, 'years are no skill, so they come with the career record');
-  assert.deepEqual(brief.notShown, [], 'Kubernetes is among the decisions');
 
   /* more than the twelve that are judged: the paragraph may not read as if nothing were missing */
   const long = `Requirements:
 ${['C#', 'ASP.NET Core', 'Entity Framework', 'React', 'TypeScript', 'SQL Server', 'PostgreSQL', 'Azure DevOps', 'Git', 'Flutter', 'Laravel', 'Python',
     'Angular', 'SSRS', 'Experience with trade promotion systems'].map((line) => `- ${line}`).join('\n')}
 `;
-  const { aiCalls } = await decide(long);
-  assert.deepEqual(narrativeBrief(aiCalls).notShown, ['Angular', 'SSRS'], 'by name, without the sentences nobody checked');
+  assert.match((await decide(long)).reasoning.narrative, /Not shown in his published profile: Angular, SSRS\.$/, 'by name, without the sentences nobody checked');
   const { reasoning } = await decide(long, { narrative: new Error('llm down') });
-  assert.match(reasoning.narrative, /Worth confirming in screening: Angular, SSRS\./, 'nor may the template');
+  assert.match(reasoning.narrative, /Not shown in his published profile: Angular, SSRS\./, 'nor may the template');
 });
 
 test('what the profile does not prove is at most close, in the decision and in the paragraph', async () => {
@@ -2422,9 +2498,33 @@ test('the paragraph is never a chat refusal, and names a gap even when the model
     assert.match(reasoning.narrative, /^Published professional evidence directly covers /, refusal);
   }
   const silent = await decide(posting, { clef, narrative: 'Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM.' });
-  assert.equal(silent.reasoning.narrative, 'Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM. Worth confirming in screening: Kubernetes.');
-  const honest = 'Ameer has worked in C# on RetailAIM Plus. Kubernetes is not shown in his published work.';
-  assert.equal((await decide(posting, { clef, narrative: honest })).reasoning.narrative, honest);
+  assert.equal(silent.reasoning.narrative, 'Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM. Not shown in his published profile: Kubernetes.');
+  /* the gaps are named by code, whatever the model says about them; all three endings were live (2026-12-27) */
+  for (const own of ['His published work does not show: .', 'His record does not include the orchestration platform.', 'He has over three years of Python.']) {
+    const { reasoning } = await decide(posting, { clef, narrative: `Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM. ${own}` });
+    assert.equal(reasoning.narrative, silent.reasoning.narrative, own);
+  }
+  const { aiCalls } = await decide('Requirements:\n- 3+ years of Python\n');
+  assert.deepEqual(decisionsForNarrative(aiCalls).map((item) => item.requirement), ['Python'], 'years nobody published are not put in its mouth');
+  const years = await decide('Requirements:\n- 5+ years of experience\n- C#\n', { narrative: 'Ameer has over 12 years of work since 2013, with C# on RetailAIM Plus.' });
+  assert.equal(years.reasoning.narrative, 'Ameer has over 12 years of work since 2013, with C# on RetailAIM Plus.', 'proven years stay, and no gap is made up');
+});
+
+test('no field or level name of the brief reaches the recruiter', async () => {
+  const posting = 'Requirements:\n- C#\n- Kubernetes\n';
+  for (const leak of ['He has worked in C# on RetailAIM Plus. notShown: Kubernetes.', 'He has worked in C# on RetailAIM Plus. Kubernetes is an explicit-gap for him.',
+    'His C# is direct-professional on RetailAIM Plus, and Kubernetes is partly-shown.']) {
+    const { reasoning } = await decide(posting, { narrative: leak });
+    assert.doesNotMatch(reasoning.narrative, /notShown|explicit-gap|direct-professional|partly-shown/, leak);
+    assert.ok(reasoning.narrative.length > 40);
+  }
+});
+
+test('a long list of gaps is cut without a count', async () => {
+  const names = ['Kubernetes', 'Terraform', 'Angular', 'Snowflake', 'Databricks', 'Kafka', 'Redis', 'Golang'];
+  const clef = clefAnswerer((name) => name.startsWith('level_') ? choice('explicit-gap', 0.9) : name.startsWith('evidence_') ? noEvidence : undefined);
+  const { reasoning } = await decide(`Requirements:\n- C#\n${names.map((name) => `- ${name}`).join('\n')}\n`, { clef });
+  assert.match(reasoning.narrative, /Not shown in his published profile: (?:[A-Z]\w+, ){5}[A-Z]\w+ and others\.$/);
 });
 
 test('the paragraph gets his qualifications by name, and never gives him the degree the posting asks for', async () => {
@@ -2440,6 +2540,8 @@ test('the paragraph gets his qualifications by name, and never gives him the deg
     assert.doesNotMatch(await ask(wrong), /BSc|Bachelor of Computer|Sarjana Muda Sains/, wrong);
   }
   assert.match(sent, /Bachelor of Information Technology \(Hons\.\) Intelligent Systems Engineering, UiTM Shah Alam/);
+  assert.equal(await ask('Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM. He holds a BSc in Computer Science.'),
+    'Ameer has worked in C# on RetailAIM Plus and on the Abbott CRM.', 'only the wrong sentence goes');
   const right = 'He has a Bachelor of Information Technology from UiTM and has worked in C# on RetailAIM Plus.';
   assert.match(await ask(right), /^He has a Bachelor of Information Technology from UiTM/);
 });

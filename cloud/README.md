@@ -62,7 +62,7 @@ curl -s -X POST https://aimeer-ai.<your-subdomain>.workers.dev/ \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://ameeradhwa92.github.io' \
   -d '{"mode":"version"}'
-# {"revision":"2026-12-27-oss120-3","aiBinding":true}
+# {"revision":"2026-12-27-oss120-8","aiBinding":true}
 ```
 
 If `revision` does not match the constant in the file you just pasted, the deploy
@@ -79,13 +79,13 @@ curl -s -X POST https://aimeer-ai.<your-subdomain>.workers.dev/ \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://ameeradhwa92.github.io' \
   -d '{"mode":"clef-probe"}'
-# {"revision":"2026-12-27-oss120-3","ok":true,"model":"@cf/cloudflare/clef-flash","reason":"","urgent":0.93}
+# {"revision":"2026-12-27-oss120-8","ok":true,"model":"@cf/cloudflare/clef-flash","reason":"","urgent":0.93}
 
 curl -s -X POST https://aimeer-ai.<your-subdomain>.workers.dev/ \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://ameeradhwa92.github.io' \
   -d '{"mode":"text-probe"}'
-# {"revision":"2026-12-27-oss120-3","ok":true,"model":"@cf/openai/gpt-oss-120b","effort":"low","shape":["id","choices","usage"],"reply":"ready","reason":""}
+# {"revision":"2026-12-27-oss120-8","ok":true,"model":"@cf/openai/gpt-oss-120b","effort":"low","shape":["id","choices","usage"],"reply":"ready","reason":""}
 ```
 
 `clef-probe` with `ok:false` and `reason: clef-run-failed:...` means Clef is not
@@ -138,9 +138,12 @@ less than 0.4 probability (`CLEF_DECISION_MIN`) does not stand at all: the keywo
 pass's verdict for that requirement is used instead, under the same citation
 rules, reported as low confidence with no probability. The same happens when Clef
 calls a gap on something the keyword pass proved from published work
-(`provenByKeywords`). The narrative is written from the proven level even when Clef
-only placed it lower (`levelForNarrative`), so it can't contradict the report, where
-the browser keeps the level of the proof. Per-requirement copy is
+(`provenByKeywords`). The narrative calls missing exactly what the report lists as
+missing (`levelForNarrative`, the same rule as the browser's `sectionOf`): a proven
+requirement keeps its level, a partial match stays close when Clef denies it, and a
+gap of the keyword pass stays a gap. gpt-oss is told only what he has or is close to;
+the gaps are named by code after its text (`gapSentence`), and a sentence of its own that
+denies something, or states years the profile does not prove, is dropped. Per-requirement copy is
 templated in English and Bahasa Melayu; gpt-oss writes only the narrative, as plain
 text, from the decisions — and a narrative that looks like JSON, markup or a
 percentage of its own is replaced by a templated one.

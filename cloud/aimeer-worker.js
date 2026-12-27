@@ -23,7 +23,7 @@
    deployed by hand, and a paste that silently does not take effect looks exactly like a fix that
    did not work. That cost several rounds of debugging: the same failures kept coming back because
    the revision under test was never the revision deployed. */
-const WORKER_REVISION = "2026-12-27-oss120-3";
+const WORKER_REVISION = "2026-12-27-oss120-8";
 
 const SITE = "https://ameeradhwa92.github.io";
 const KB_URL = SITE + "/assets/data/aimeer-kb.txt";
@@ -425,9 +425,12 @@ const JD_DECIDE_NARRATIVE_PROMPT =
   "You write the opening paragraph of a job match report about Ameer Adhwa, in the third person, using only the decisions supplied. " +
   "Write at most three short, plain sentences for a recruiter, 400 characters in all, on how Ameer's published work fits a role. " +
   "Start with what he has done before: the years if the role asks for them, then the main technologies, with one or two projects named in their evidence. " +
-  "Then name what is missing or not shown, with everything in notShown. Never say that nothing is missing. No praise, no filler. " +
+  "Write only about what the decisions say he has or is close to. What is missing is added after your text, by name: leave it out. " +
+  "A partly-shown, adjacent, transferable or academic decision is close, though not the same. " +
+  "State a number of years only if a years requirement is among the decisions. Never copy a field name or a decision name into the text. " +
+  "No praise, no filler. " +
   "Name his qualification exactly as its evidence does, never as the requirement words it. " +
-  "If he has done little of it before, say so plainly and name what is missing: there is always a paragraph to write. " +
+  "If the decisions are few, one sentence is enough. " +
   "The per-requirement decisions and the fit band were already made by a decision model and are final: do not change them, " +
   "do not add a score or percentage, and do not invent evidence, employers or projects. " +
   "Plain text only — no JSON, no markdown, no bullet points, no preamble.";
@@ -1249,10 +1252,24 @@ const JD_DECIDE_BAND_LABELS = {
 /* The one generated paragraph. The text model sees the decisions and the band, never the JD prose
    and never a schema; anything that looks like a schema, markup or a percentage of its own is
    discarded for the templated paragraph, so the narrative can never contradict the decisions. */
-/* What the profile proves keeps its level in the paragraph, as it does in the report. That includes what
-   leaves here as "unverified" only because there is no record to cite, such as the degree. */
+/* The paragraph calls missing exactly what the report lists as missing: the same rule as sectionOf in
+   assets/js/jd-reasoning.js; change both or neither. What the profile proves keeps its level, including what
+   leaves here as "unverified" only because there is no record to cite, such as the degree. A partial match stays
+   close when Clef denies it ("partly-shown" when it rests on neither work nor studies, as communication does).
+   And what the keyword pass counted as a gap stays one when Clef calls it close. */
 function levelForNarrative(requirement, decision) {
-  return provenByKeywords(requirement) ? keywordMatchLevel(requirement) : decision.matchLevel;
+  const { classification } = requirement;
+  const level = decision.matchLevel;
+  if (provenByKeywords(requirement)) return keywordMatchLevel(requirement);
+  if (level === "learning-bridge") return level;
+  if (classification === "partial") {
+    if (level !== "explicit-gap" && level !== "unverified") return level;
+    const kept = keywordMatchLevel(requirement);
+    return kept === "unverified" ? "partly-shown" : kept;
+  }
+  const yearsWithIt = requirement.specificHandsOn && requirement.yearsRequired !== null;
+  if (classification === "unverified" && !yearsWithIt) return level;
+  return classification === "gap" || level === "explicit-gap" ? "explicit-gap" : "unverified";
 }
 
 /* A posting often opens with "work with business users" and ends with the languages it wants spoken. The
@@ -1285,26 +1302,58 @@ function gapsForNarrative(input, decided) {
 }
 
 function gapSentence(language, gaps) {
-  return (language === "ms" ? "Perlu disahkan semasa saringan: " : "Worth confirming in screening: ") + gaps.slice(0, 3).join(", ") + ".";
+  const ms = language === "ms";
+  const named = gaps.slice(0, 1);
+  for (const gap of gaps.slice(1, 6)) {
+    if (named.join(", ").length + gap.length > 180) break;
+    named.push(gap);
+  }
+  /* no count: the browser sends a capped list, so the report below can name more */
+  const more = gaps.length > named.length;
+  return (ms ? "Tidak ditunjukkan dalam profil terbitan: " : "Not shown in his published profile: ") + named.join(", ") +
+    (more ? (ms ? " dan lain-lain" : " and others") : "") + ".";
+}
+
+/* The text model writes what he has done; the gaps are named by gapSentence. Left to the model, live reports
+   ended "does not show: .", described the gaps instead of naming them, or turned "3+ years of Python" into years
+   he never claimed (2026-12-27). So a sentence that denies something goes, and so does one with years in it
+   unless the years are proven, or a degree that is not his. */
+const DENYING = /\b(?:not|no|never|lacks?|lacking|missing|absent|gaps?)\b|n['’]t\b|\b(?:tidak|tiada|belum|kurang|tanpa)\b/i;
+const YEARS = /\b(?:years?|tahun)\b/i;
+
+function onlyWhatHeHas(text, yearsProven) {
+  return text.split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !DENYING.test(sentence) && !WRONG_DEGREE.test(sentence) && (yearsProven || !YEARS.test(sentence)))
+    .join(" ");
 }
 
 async function writeJdDecideNarrative(env, input, decided, registry, { skillEvidence, studies }) {
   const claims = new Map(registry.map((record) => [record.id, record.claim]));
-  /* what the profile proves comes with its own proof, whichever record Clef happened to cite */
+  /* what the profile proves comes with its own proof, whichever record Clef happened to cite; so does a partial
+     match that Clef denied. */
   const evidenceFor = (requirement, decision) => {
     if (requirement.category === "educationCoursework" && studies) return studies;
-    const refs = provenByKeywords(requirement) ? requirement.evidenceRefs.concat(decision.evidenceRefs) : decision.evidenceRefs;
-    return provenByKeywords(requirement) && skillEvidence.get(requirement.term) || claims.get(refs[0]) || "";
+    const ownProof = provenByKeywords(requirement) || !decision.evidenceRefs.length;
+    const refs = ownProof ? requirement.evidenceRefs.concat(decision.evidenceRefs) : decision.evidenceRefs;
+    return ownProof && skillEvidence.get(requirement.term) || claims.get(refs[0]) || "";
   };
   const language = input.language === "ms" ? "ms" : "en";
   const gaps = gapsForNarrative(input, decided);
+  const shown = inNarrativeOrder(input, decided).filter(({ requirement, decision }) =>
+    !["explicit-gap", "learning-bridge", "unverified"].includes(levelForNarrative(requirement, decision)));
+  if (!shown.length) return templatedDecideNarrative(language, input, decided);
+  const yearsProven = shown.some(({ requirement }) => requirement.yearsRequired !== null && provenByKeywords(requirement));
+  /* "3+ years of Python" that nobody published goes in as Python, once. A degree goes in without the posting's
+     title for it, which the model would repeat as his */
+  const nameOf = (requirement) => requirement.category === "educationCoursework" && studies ? "Qualifications"
+    : provenByKeywords(requirement) ? requirement.term : requirement.term.replace(/^\d+\+? years? of /, "");
+  const terms = new Set(shown.map(({ requirement }) => requirement.term));
   const context = {
-    decisions: inNarrativeOrder(input, decided).map(({ requirement, decision }) => ({
-      requirement: requirement.term,
+    decisions: shown.filter(({ requirement }) => nameOf(requirement) === requirement.term || !terms.has(nameOf(requirement))).map(({ requirement, decision }) => ({
+      requirement: nameOf(requirement),
       decision: levelForNarrative(requirement, decision),
       evidence: evidenceFor(requirement, decision)
-    })),
-    notShown: gaps
+    }))
   };
   try {
     const out = await runText(env, JD_DECIDE_NARRATIVE_PROMPT, [{
@@ -1312,13 +1361,9 @@ async function writeJdDecideNarrative(env, input, decided, registry, { skillEvid
       content: "Write the paragraph in " + (language === "ms" ? "formal Bahasa Malaysia" : "English") +
         ". Decisions:\n" + JSON.stringify(context)
     }], JD_DECIDE_NARRATIVE_MAX_TOKENS, 0.2);
-    const text = cleanDecideNarrative(modelText(out));
-    if (text) {
-      const said = text.toLowerCase();
-      if (!gaps.length || gaps.some((term) => said.includes(term.toLowerCase()))) return text;
-      const owned = gapSentence(language, gaps);
-      return clipToSentence(text, JD_DECIDE_NARRATIVE_MAX - owned.length - 1) + " " + owned;
-    }
+    const owned = gaps.length ? " " + gapSentence(language, gaps) : "";
+    const text = onlyWhatHeHas(cleanDecideNarrative(modelText(out)), yearsProven);
+    if (text.length >= 40) return clipToSentence(text, JD_DECIDE_NARRATIVE_MAX - owned.length) + owned;
   } catch {}
   return templatedDecideNarrative(language, input, decided);
 }
@@ -1333,7 +1378,8 @@ function cleanDecideNarrative(raw) {
   if (HTML_MARKUP_PATTERN.test(text) || /^[{[]/.test(text) || text.includes("```") || /\d\s*%/.test(text)) return "";
   /* an answer to a question nobody asked */
   if (/\b(?:not|n['’]t) have (?:that|this|the|any|enough)\b[^.]*\b(?:information|details?)|\bask(?:ing)? Ameer\b|tidak mempunyai maklumat|tanya(?:kan)? (?:kepada )?Ameer/i.test(text)) return "";
-  if (WRONG_DEGREE.test(text)) return "";
+  /* the names of the brief: a live report ended with "notShown: Airflow" (2026-12-27) */
+  if (/\bnotShown\b|\b(?:partly-shown|explicit-gap|learning-bridge|academic-foundation|(?:direct|adjacent|transferable)-professional)\b/i.test(text)) return "";
   return clipToSentence(text, JD_DECIDE_NARRATIVE_MAX);
 }
 
