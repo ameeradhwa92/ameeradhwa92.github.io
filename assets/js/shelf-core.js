@@ -20,7 +20,7 @@
                 band, slant, arc, wave or roof; "side" puts it on the left; "plain" has no label
      logo       a file in assets/img/logos, drawn as it is. Several owners forbid the use of their
                 logo without written permission, so read "Logos" in
-                docs/superpowers/specs/2026-12-26-shelf-redesign-design.md before adding one
+                docs/specs/2026-12-26-shelf-redesign-design.md before adding one
      name       the brand in plain type, "|" breaks the line: used when there is no logo, and
                 when a logo does not load */
   const LOOKS = {

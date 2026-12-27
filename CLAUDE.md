@@ -9,7 +9,7 @@ Mohamad, written for recruiters and hiring managers. His projects stand as packs
 ("the shelf", 2026-12), drawn with vendored three.js where the device can and flat where it can't. Below
 it: his experience, four projects unpacked, a job-description matcher, and AIMeer, the chatbot. English
 and Bahasa Melayu, light and dark. Design of record:
-`docs/superpowers/specs/2026-12-26-shelf-redesign-design.md`.
+`docs/specs/2026-12-26-shelf-redesign-design.md`.
 
 Hand-written HTML/CSS/JS, **no framework, no build step, no package manager**. GitHub Pages publishes the
 repo root directly; `.nojekyll` disables Jekyll processing. Pushing to `main` *is* the deploy.
@@ -101,7 +101,7 @@ names the offending file. While iterating locally, tick **DevTools → Network �
 | `assets/data/aimeer-kb.txt` | AIMeer's knowledge base — read by the Worker (chat prompt and Clef's triage) and by Private mode (retrieved in the browser); the prepared answers are the `TOPICS` table in `chatbot.js` |
 | `assets/data/aimeer-profile.json` | Skills with their evidence, and the recruiter evidence registry (`recruiterEvidence`, `privacyExclusions`) — the only evidence the matcher's cloud reasoning may cite |
 | `cloud/aimeer-worker.js` | Cloudflare Worker relay (deployed by hand, see below) |
-| `docs/superpowers/specs/` | Design records: the shelf (above); `2026-07-24-portfolio-site-design.md` for the project/URL/status registry; `2026-07-30-recruiter-copilot-ai-scoring-design.md` (read before touching either JD validator); `2026-10-02-aimeer-jev-decisions-design.md` for the decision model; `2026-10-03-aimeer-private-mode-design.md` for Private mode |
+| `docs/specs/` | Design records: the shelf (above); `2026-07-24-portfolio-site-design.md` for the project/URL/status registry; `2026-07-30-recruiter-copilot-ai-scoring-design.md` (read before touching either JD validator); `2026-10-02-aimeer-jev-decisions-design.md` for the decision model; `2026-10-03-aimeer-private-mode-design.md` for Private mode |
 | `docs/resume-source/resume.html` | Source for the downloadable résumé PDF |
 | `tests/`, `tools/` | The suite and the five harnesses — see Running locally. `page.test.js` holds the page's words, links, pictures and knowledge file against each other |
 
@@ -345,7 +345,7 @@ A change to a URL, job title, project status or education detail must be propaga
 2. `assets/data/aimeer-kb.txt`, and `assets/data/aimeer-profile.json` when a skill or its evidence is concerned
    (then set a new `profileVersion`, which `verify_recruiter_profile.ps1` pins)
 3. `docs/resume-source/resume.html`, then re-render the PDF (below)
-4. The project registry table in `docs/superpowers/specs/2026-07-24-portfolio-site-design.md`
+4. The project registry table in `docs/specs/2026-07-24-portfolio-site-design.md`
 
 Hard-coded facts also live in the `TOPICS` answers in `chatbot.js` — grep there too. The share picture
 (`assets/img/og.jpg`, 1200×630, a capture of the first screen) shows the name, the role and the first two rows.

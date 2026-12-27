@@ -49,7 +49,7 @@ record; the design of record is `2026-12-26-shelf-redesign-design.md`.
   - Degree: Algorithms, Algorithm Analysis, Artificial Intelligence Programming Paradigms, Artificial Neural Networks, Knowledge-Based Systems, Fuzzy Logic, Data Mining, Evolutionary Algorithms, Intelligent Decision Support Systems, Intelligent Agents, IT Project Management, Ethical, Social and Professional Issues, Industrial Attachment.
 - The JD matcher's scoring behavior (AI-led compatibility judgment, sanity-clamped to a
   local keyword baseline, keyword-only fallback when cloud AI is unavailable) is no longer
-  governed by this spec — see `docs/superpowers/specs/2026-07-30-recruiter-copilot-ai-scoring-design.md`.
+  governed by this spec — see `docs/specs/2026-07-30-recruiter-copilot-ai-scoring-design.md`.
 
 ## Page flow
 
@@ -57,8 +57,7 @@ record; the design of record is `2026-12-26-shelf-redesign-design.md`.
    multi-tenant SaaS across Southeast Asia"), contact links (email, LinkedIn, GitHub,
    location), Download Resume button
 2. **Stats strip** — 12+ years · 25+ production systems · 20+ FMCG brands · 4 countries
-2b. **Route globe** (added 2026-09-05, "Horizon" redesign 2026-09-05 — see
-   `2026-09-05-route-globe-horizon-design.md`) — a scroll-scrubbed three.js globe that flies
+2b. **Route globe** (added 2026-09-05, "Horizon" redesign 2026-09-05) — a scroll-scrubbed three.js globe that flies
    the life route town by town: born 1992 Dungun → SMK Balai Besar → UiTM Dungun → Kuala
    Lumpur (MyEMRO) → Shah Alam (UiTM degree) → Petaling Jaya (TRM Nett) → Shah Alam, remote
    (NCS) → Kuala Lumpur (RetailAIM) → pull-back reveal with arcs to Singapore, Bangkok and

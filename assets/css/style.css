@@ -1,5 +1,5 @@
 /* The shelf: a shop with the lights on (light theme) and the same shop after hours (dark theme).
-   Design of record: docs/superpowers/specs/2026-12-26-shelf-redesign-design.md
+   Design of record: docs/specs/2026-12-26-shelf-redesign-design.md
 
    State classes on <html>, set by the head script, main.js and shop.js:
      .js        scripts run                 .ready     headings are fitted, words are in the right language

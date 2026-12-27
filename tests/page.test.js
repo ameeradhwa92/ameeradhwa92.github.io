@@ -729,7 +729,7 @@ test('the résumé and the project registry give the same addresses as the page'
   assert.ok(resume.length);
   for (const address of resume) assert.ok(live.includes(address), `the résumé links to ${address}`);
   for (const address of live) assert.ok(resume.includes(address), `the résumé leaves out ${address}`);
-  const registry = read('docs/superpowers/specs/2026-07-24-portfolio-site-design.md').split('\n').filter((line) => line.startsWith('| '));
+  const registry = read('docs/specs/2026-07-24-portfolio-site-design.md').split('\n').filter((line) => line.startsWith('| '));
   const listed = (address, status) => registry.some((row) => row.includes(address) && row.split('|')[4].trim().startsWith(status));
   for (const address of live) assert.ok(listed(address, 'Live'), `${address} is not live in the registry`);
   for (const address of old) assert.ok(listed(`formerly ${address} `, 'Retired'), `${address} is not retired in the registry`);

@@ -82,7 +82,8 @@ JD analysis becomes **cloud-first**. A new Worker mode `jd-scoring` supersedes
    labeled "keyword estimate — full AI analysis unavailable", with the existing
    sections. No retry loop; one retry then fallback.
 
-Match levels keep the existing 7-value taxonomy from the 2026-07-28 spec.
+Match levels keep the existing 7-value taxonomy: `direct-professional`, `adjacent-professional`,
+`transferable-professional`, `academic-foundation`, `learning-bridge`, `explicit-gap` and `unverified`.
 `jd-reasoning` mode remains in the Worker: the browser never calls it directly, but
 `jd-scoring` reuses its prompt and message verbatim for the per-requirement call, so it
 is a live code path rather than legacy.

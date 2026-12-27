@@ -689,7 +689,7 @@
 
   /* Three dots instead of the literal "Thinking…" string. The string is not dropped — it becomes
      the group's aria-label, so the wait state stays audible to screen readers while sighted users
-     see dots. See docs/superpowers/specs/2026-07-30-chat-message-motion-design.md. */
+     see dots. */
   function setThinkingDots(bubble) {
     bubble.textContent = "";
     bubble.classList.add("thinking");
@@ -1194,7 +1194,7 @@
   /* The match report. It leads with the verdict in words; the percentage is detail. While the AI is still
      working there is no report at all: the keyword score alone would read as the answer, and the status
      line under the form already says what is happening. See
-     docs/superpowers/specs/2026-07-30-recruiter-copilot-ai-scoring-design.md. */
+     docs/specs/2026-07-30-recruiter-copilot-ai-scoring-design.md. */
   function renderJdResult() {
     if (!recruiterUI) return;
     jdResult.replaceChildren();
